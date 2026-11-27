@@ -1,7 +1,7 @@
 import { getChartData, getSavingsSummary, lastSixMonthsSavingsTotals } from "./calc";
 import type { ChartData } from "./calc";
 import { formatCompactMoney, formatMoney, formatMonth, formatPercent } from "./format";
-import type { AppState, CategoryKey } from "./types";
+import type { AppState, CategoryKey } from "../core/types";
 import { buildSeries, getElement } from "./ui";
 import type { ChartSeries } from "./ui";
 

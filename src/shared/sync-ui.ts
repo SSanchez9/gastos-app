@@ -1,6 +1,6 @@
-import * as state from "./state";
+import * as state from "../core/state";
 import { describeSync } from "./sync-status";
-import type { AppState } from "./types";
+import type { AppState } from "../core/types";
 import { getElement } from "./ui";
 
 const syncDom = {

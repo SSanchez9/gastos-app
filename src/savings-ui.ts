@@ -1,16 +1,16 @@
-import { lastSixMonthsSavingsTotals } from "./calc";
-import { renderMonthColumns } from "./charts";
+import { lastSixMonthsSavingsTotals } from "./shared/calc";
+import { renderMonthColumns } from "./shared/charts";
 import {
   formatCompactMoney,
   formatDate,
   formatMoney,
   formatMonth,
   formatPercent,
-} from "./format";
+} from "./shared/format";
 import { adjustmentValue, getSavingsOverview } from "./savings";
 import type { SavingsHistoryMonth, SavingsOverview } from "./savings";
-import type { AppState, MonthKey, SavingsAdjustment, SavingsGoal } from "./types";
-import { createIcon, el, getElement } from "./ui";
+import type { AppState, MonthKey, SavingsAdjustment, SavingsGoal } from "./core/types";
+import { createIcon, el, getElement } from "./shared/ui";
 
 const savingsDom = {
   total: getElement("savings-total", HTMLParagraphElement),

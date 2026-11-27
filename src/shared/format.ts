@@ -1,5 +1,5 @@
-import { CURRENCY, LOCALE } from "./config";
-import type { IsoDate, MonthKey } from "./types";
+import { CURRENCY, LOCALE } from "../core/config";
+import type { IsoDate, MonthKey } from "../core/types";
 
 const moneyFormatter = new Intl.NumberFormat(LOCALE, {
   style: "currency",

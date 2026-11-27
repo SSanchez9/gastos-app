@@ -6,20 +6,20 @@ import {
   renameCategory as renameInList,
 } from "./categories";
 import { isCategoryKey } from "./config";
-import { createLegacyIncomeMigration } from "./calc";
-import * as repository from "./firebase/repository";
+import { createLegacyIncomeMigration } from "../shared/calc";
+import * as repository from "../firebase/repository";
 import {
   getCurrentMonthKey,
   getMonthKey,
   getTodayIso,
   isValidIsoDate,
   isValidMonthKey,
-} from "./format";
+} from "../shared/format";
 import {
   checkSavingsAdjustment,
   checkSavingsBase,
   type SavingsAdjustmentInput,
-} from "./savings";
+} from "../savings";
 import { createEmptyData } from "./storage";
 import type {
   AppData,

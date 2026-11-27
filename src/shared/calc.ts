@@ -1,4 +1,4 @@
-import { CATEGORY_KEYS } from "./config";
+import { CATEGORY_KEYS } from "../core/config";
 import { getMonthKey, shiftMonth } from "./format";
 import type {
   AppData,
@@ -9,7 +9,7 @@ import type {
   IncomeEntry,
   IsoDate,
   MonthKey,
-} from "./types";
+} from "../core/types";
 
 /** Gastos de un mes, en el orden original. */
 export function expensesOfMonth(

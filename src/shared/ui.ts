@@ -8,8 +8,8 @@ import {
   sumCents,
 } from "./calc";
 import type { MonthComparison } from "./calc";
-import { findCategory, getCategories } from "./categories";
-import { isBuiltInCategoryKey, isCategoryKey } from "./config";
+import { findCategory, getCategories } from "../core/categories";
+import { isBuiltInCategoryKey, isCategoryKey } from "../core/config";
 import {
   centsToInputString,
   eurosToCents,
@@ -33,7 +33,7 @@ import type {
   Result,
   UserCategory,
   WalletKind,
-} from "./types";
+} from "../core/types";
 
 export function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);

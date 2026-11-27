@@ -4,4 +4,4 @@ design/
 AGENTS.md
 CLAUDE.md
 REGLAS.md
-src/storage.ts
+src/core/storage.ts

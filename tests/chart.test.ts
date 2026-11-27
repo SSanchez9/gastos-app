@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getChartData } from "../src/calc";
-import type { AppData, CategoryKey, Expense } from "../src/types";
+import { getChartData } from "../src/shared/calc";
+import type { AppData, CategoryKey, Expense } from "../src/core/types";
 
 function makeExpense(
   id: string,

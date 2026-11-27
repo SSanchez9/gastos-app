@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { categoryIncomeShares, lastSixMonthsSavingsTotals } from "../src/calc";
-import type { AppData, Expense } from "../src/types";
+import { categoryIncomeShares, lastSixMonthsSavingsTotals } from "../src/shared/calc";
+import type { AppData, Expense } from "../src/core/types";
 
 function expense(id: string, category: Expense["category"], cents: number): Expense {
   return {

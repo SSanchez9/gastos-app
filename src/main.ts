@@ -3,11 +3,11 @@ import "./styles/layout.css";
 import "./styles/components.css";
 import "./styles/screens.css";
 import { registerSW } from "virtual:pwa-register";
-import { initAuthUi } from "./auth-ui";
+import { initAuthUi } from "./shared/auth-ui";
 import { initBackup } from "./backup";
-import { renderChart } from "./charts";
-import { getCategories, guessCategoryFromText } from "./categories";
-import { isCategoryFilter, isCategoryKey } from "./config";
+import { renderChart } from "./shared/charts";
+import { getCategories, guessCategoryFromText } from "./core/categories";
+import { isCategoryFilter, isCategoryKey } from "./core/config";
 import {
   parseExpenseLink,
   stripExpenseLinkParams,
@@ -19,12 +19,12 @@ import {
   getMonthKey,
   getTodayIso,
   shiftMonth,
-} from "./format";
+} from "./shared/format";
 import { renderSavings } from "./savings-ui";
-import { subscribeSession } from "./session";
-import * as state from "./state";
-import { initSyncUi } from "./sync-ui";
-import type { AppState, CategoryKey, WalletKind } from "./types";
+import { subscribeSession } from "./core/session";
+import * as state from "./core/state";
+import { initSyncUi } from "./shared/sync-ui";
+import type { AppState, CategoryKey, WalletKind } from "./core/types";
 import {
   dom,
   fillForm,
@@ -39,7 +39,7 @@ import {
   setAmountsHidden,
   showCompleteExpenseForm,
   showToast,
-} from "./ui";
+} from "./shared/ui";
 
 declare global {
   interface Window {

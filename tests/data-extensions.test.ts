@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createLegacyIncomeMigration, getIncomeForMonth } from "../src/calc";
+import { createLegacyIncomeMigration, getIncomeForMonth } from "../src/shared/calc";
 import { parseBackupText, serializeAppData } from "../src/io";
-import { parseAppData } from "../src/validate";
-import type { AppData } from "../src/types";
+import { parseAppData } from "../src/core/validate";
+import type { AppData } from "../src/core/types";
 
 const base: AppData = {
   version: 1,

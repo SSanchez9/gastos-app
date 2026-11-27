@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeSync } from "../src/sync-status";
+import { describeSync } from "../src/shared/sync-status";
 
 describe("describeSync", () => {
   it("no muestra aviso sin sesión", () => {

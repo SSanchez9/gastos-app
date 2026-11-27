@@ -1,4 +1,4 @@
-import type { SyncState } from "./types";
+import type { SyncState } from "../core/types";
 
 export interface SyncNotice {
   message: string;

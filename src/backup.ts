@@ -1,6 +1,6 @@
-import { getCategories } from "./categories";
-import { MAX_IMPORT_BYTES } from "./config";
-import { formatDate, getTodayIso } from "./format";
+import { getCategories } from "./core/categories";
+import { MAX_IMPORT_BYTES } from "./core/config";
+import { formatDate, getTodayIso } from "./shared/format";
 import {
   buildFileName,
   describeReplacement,
@@ -11,10 +11,10 @@ import {
   summarizeData,
 } from "./io";
 import type { DataSummary, MergeReport } from "./io";
-import * as state from "./state";
-import { clearLegacyData, loadLegacyData } from "./storage";
-import type { AppData } from "./types";
-import { getElement } from "./ui";
+import * as state from "./core/state";
+import { clearLegacyData, loadLegacyData } from "./core/storage";
+import type { AppData } from "./core/types";
+import { getElement } from "./shared/ui";
 
 type ImportSource = "file" | "legacy";
 

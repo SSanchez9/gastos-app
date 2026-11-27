@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getPreviousIncome, getSavingsSummary } from "../src/calc";
-import type { AppData, Expense } from "../src/types";
+import { getPreviousIncome, getSavingsSummary } from "../src/shared/calc";
+import type { AppData, Expense } from "../src/core/types";
 
 function makeExpense(id: string, date: string, amountCents: number): Expense {
   return {

@@ -5,8 +5,8 @@ import {
   checkSavingsBase,
   getSavingsOverview,
 } from "../src/savings";
-import type { AppData, Expense, SavingsAdjustment } from "../src/types";
-import { parseAppData } from "../src/validate";
+import type { AppData, Expense, SavingsAdjustment } from "../src/core/types";
+import { parseAppData } from "../src/core/validate";
 
 function expense(id: string, amountCents: number, date: string): Expense {
   return {

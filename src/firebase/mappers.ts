@@ -1,6 +1,6 @@
-import { isCategoryKey } from "../config";
-import type { CategoryKey, Expense, IsoDate } from "../types";
-import { validateAmount, validateExpenseInput } from "../validate";
+import { isCategoryKey } from "../core/config";
+import type { CategoryKey, Expense, IsoDate } from "../core/types";
+import { validateAmount, validateExpenseInput } from "../core/validate";
 
 export interface ExpenseDocument {
   amountCents: number;

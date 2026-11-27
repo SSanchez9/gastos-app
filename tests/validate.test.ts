@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAppData, validateExpenseInput } from "../src/validate";
+import { parseAppData, validateExpenseInput } from "../src/core/validate";
 
 const validData = {
   version: 1,

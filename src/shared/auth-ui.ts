@@ -1,7 +1,7 @@
-import { signInWithGoogle, signOutUser, watchAuthState } from "./firebase/auth";
-import { isFirebaseConfigured } from "./firebase/config";
-import { getSession, setSession, subscribeSession } from "./session";
-import type { Session } from "./session";
+import { signInWithGoogle, signOutUser, watchAuthState } from "../firebase/auth";
+import { isFirebaseConfigured } from "../firebase/config";
+import { getSession, setSession, subscribeSession } from "../core/session";
+import type { Session } from "../core/session";
 import { getElement } from "./ui";
 
 const authDom = {

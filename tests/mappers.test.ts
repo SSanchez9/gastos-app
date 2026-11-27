@@ -5,7 +5,7 @@ import {
   expenseToDocument,
   incomeToDocument,
 } from "../src/firebase/mappers";
-import type { Expense } from "../src/types";
+import type { Expense } from "../src/core/types";
 
 const expense: Expense = {
   id: "a1",

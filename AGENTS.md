@@ -24,24 +24,24 @@ Comandos habituales:
 
 ## Arquitectura y persistencia
 
-- `src/types.ts` es la fuente común de los tipos del modelo de datos.
-- `src/state.ts` mantiene el estado de la aplicación, valida cuándo se puede escribir y coordina la sincronización.
+- `src/core/types.ts` es la fuente común de los tipos del modelo de datos.
+- `src/core/state.ts` mantiene el estado de la aplicación, valida cuándo se puede escribir y coordina la sincronización.
 - El acceso a Firestore se implementa en `src/firebase/repository.ts`. Mantén fuera de los componentes las lecturas y escrituras directas de Firestore.
 - `src/firebase/paths.ts` define las rutas de Firestore; `mappers.ts` convierte y valida documentos; `diff.ts` calcula cambios para importar copias.
 - Los movimientos y los ingresos mensuales se guardan bajo `users/{uid}/expenses` y `users/{uid}/monthlyIncomes`. Los presupuestos, metas, gastos fijos, carteras, traspasos, categorías y ahorro se guardan en `users/{uid}/finance/settings`.
-- `src/firebase/auth.ts` gestiona el acceso con Google; `src/session.ts` representa la sesión en la aplicación.
+- `src/firebase/auth.ts` gestiona el acceso con Google; `src/core/session.ts` representa la sesión en la aplicación.
 - `src/firebase/config.ts` contiene la configuración cliente de Firebase. La clave web de Firebase no sustituye las reglas de seguridad: los datos deben protegerse en Firestore Rules y limitarse al usuario autenticado correspondiente.
 - El inicio de sesión abre Google mediante popup. `watchAuthState` actualiza `session.ts`; cuando hay usuario, `main.ts` inicia `state.startSync(uid)`. Al cerrar sesión se detienen las escuchas y se limpia el estado en memoria.
 - `state.startSync` espera las tres suscripciones de `repository.ts` (gastos, ingresos mensuales y ajustes financieros) antes de marcar los datos como listos. Los cambios remotos vuelven a renderizar la interfaz.
 - Las escrituras pasan por acciones de `state.ts` y `repository.ts`; comprueba sesión, carga completa y conexión. Presenta errores de Firebase traducidos y permite reintentar la carga.
-- Categorías: cada persona tiene su lista en el campo opcional `categories` de `finance/settings`. Las de siempre conservan su clave (`supermercado`, `otros`…) y las creadas usan `cat-<id>`. Si falta la lista (datos y copias anteriores), `src/categories.ts` la calcula sin escribir nada: Social, Otros, Casa y Personal más las de siempre que ya se hayan usado. Al borrar una categoría, sus movimientos y gastos fijos pasan a «Otros» tras avisar a la persona; «Otros» solo se puede borrar sin movimientos y se vuelve a crear si hace falta. Icono y color se asignan solos.
-- Ahorro: el campo opcional `savings` de `finance/settings` guarda el ahorro base (lo que se tenía al empezar `baseMonth`) y los ajustes (dinero que entra o sale del ahorro sin pasar por ingresos ni gastos). `src/savings.ts` calcula el total hasta el mes elegido: base + (ingresos − gastos) de cada mes desde la base + ajustes. Los meses sin sueldo no suman y se avisan; los ajustes anteriores a la base no cuentan. Sin `savings`, la pantalla pide el ahorro base.
+- Categorías: cada persona tiene su lista en el campo opcional `categories` de `finance/settings`. Las de siempre conservan su clave (`supermercado`, `otros`…) y las creadas usan `cat-<id>`. Si falta la lista (datos y copias anteriores), `src/core/categories.ts` la calcula sin escribir nada: Social, Otros, Casa y Personal más las de siempre que ya se hayan usado. Al borrar una categoría, sus movimientos y gastos fijos pasan a «Otros» tras avisar a la persona; «Otros» solo se puede borrar sin movimientos y se vuelve a crear si hace falta. Icono y color se asignan solos.
+- Ahorro: el campo opcional `savings` de `finance/settings` guarda el ahorro base (lo que se tenía al empezar `baseMonth`) y los ajustes (dinero que entra o sale del ahorro sin pasar por ingresos ni gastos). `src/savings.ts` calcula el total hasta el mes elegido: base + (ingresos − gastos) de cada mes desde la base + ajustes. Los meses sin sueldo no suman y se avisan; lo que sobra en el mes en curso (el último con sueldo apuntado) no se suma hasta que se apunta el sueldo siguiente, aunque sus ajustes sí cuentan; los ajustes anteriores a la base no cuentan. Sin `savings`, la pantalla pide el ahorro base.
 - La aplicación requiere conexión para escribir. No presupongas persistencia offline en disco: el cliente de Firestore usa memoria.
 - PWA: el service worker solo guarda la «carcasa» de cada versión (HTML, JS, CSS, fuente e iconos) para abrir la app sin conexión. No añadas reglas que guarden en caché peticiones a Firebase, Google Auth o Firestore. Sin datos cargados, `sync-ui.ts` muestra un aviso en lugar de estados vacíos.
 - El service worker se registra en `main.ts` en modo «prompt»: una versión nueva no se activa sola, se muestra la barra «Hay una versión nueva» (`#update-bar`). La tarjeta «Instalar Tarro» (`#install-card`) usa `beforeinstallprompt` y, en iPhone, explica cómo añadirla desde Safari.
 - Los iconos de la app están en `public/` y se generan a partir de `favicon.svg` (con esquinas) e `icon-maskable.svg` (fondo completo). Si cambias el icono, regenera todos los PNG con los mismos nombres.
 - El acceso con Google usa popup a propósito: la app y `authDomain` están en dominios distintos, y la redirección falla en navegadores que aíslan el almacenamiento de terceros.
-- `src/storage.ts` solo lee datos heredados de `localStorage` para ofrecer su importación a Firestore. No añadas ahí una segunda fuente de persistencia para datos nuevos.
+- `src/core/storage.ts` solo lee datos heredados de `localStorage` para ofrecer su importación a Firestore. No añadas ahí una segunda fuente de persistencia para datos nuevos.
 - Las copias JSON y CSV se gestionan en `src/backup.ts` e `src/io.ts`. Los archivos importados y los documentos recibidos de Firestore deben validarse antes de incorporarlos al estado.
 - Los campos financieros añadidos de forma compatible pueden ser opcionales en copias antiguas. Si un cambio rompe el formato existente, aumenta la versión del esquema y añade una migración explícita; no descartes datos antiguos silenciosamente.
 - No subas secretos ni claves privadas al repositorio.
@@ -90,6 +90,8 @@ La interfaz principal se define en `index.html`; `ui.ts` renderiza los datos y `
 
 ## Flujo de trabajo para cambios
 
+- Nombres en cada funcionalidad (`src/features/<nombre>/`): `<nombre>.ts` para la lógica pura (sin DOM ni Firebase), `<nombre>.actions.ts` para las escrituras (validar y guardar mediante el almacén) y `<nombre>.screen.ts` para pintar la pantalla y conectar sus eventos. Las piezas de `core/` y `shared/` van sin sufijo. `core/` no importa nada de `features/`.
+
 - Antes de modificar, revisa el módulo responsable y sus consumidores; evita duplicar persistencia o lógica de renderizado.
 - Para una función de datos, sigue el recorrido completo: tipos, validación, acción de estado, repositorio/mappers, sincronización, UI y copias de seguridad. Actualiza la versión o migración si cambia el formato de forma incompatible.
 - Para una sección o interacción, conserva los IDs enlazados desde TypeScript, los atributos accesibles y los destinos de navegación en móvil y escritorio.
@@ -130,21 +132,26 @@ Estilo «Sobremesa». Los tokens (claro y oscuro) están en `src/styles/base.css
 - Móvil: navegación inferior flotante con el botón de añadir en el centro. Escritorio: barra lateral y grid con columna principal y columna de últimos movimientos.
 - Icono de la app: «El guiño» (tarro con tapa ciruela sobre fondo lila).
 
-Alcance en tareas de diseño: `index.html`, `src/styles/`, `src/ui.ts`, `src/auth-ui.ts`, `src/sync-ui.ts`, `src/charts.ts` y, solo para conectar eventos o IDs, `src/main.ts`. No toques `calc`, `format`, `io`, `backup`, `validate`, `types`, `storage`, `state`, `session` ni `src/firebase/`. Conserva todos los IDs y atributos que el código TypeScript enlaza.
+Alcance en tareas de diseño: `index.html`, `src/styles/`, `src/shared/ui.ts`, `src/shared/auth-ui.ts`, `src/shared/sync-ui.ts`, `src/shared/charts.ts`, `src/savings-ui.ts` y, solo para conectar eventos o IDs, `src/main.ts`. No toques `calc`, `format`, `io`, `backup`, `validate`, `types`, `storage`, `state`, `session` ni `src/firebase/`. Conserva todos los IDs y atributos que el código TypeScript enlaza.
 
 ## Estructura
 
-- `src/main.ts`, `src/ui.ts`, `src/auth-ui.ts`, `src/sync-ui.ts`: arranque, eventos e interfaz.
-- `src/types.ts`, `src/config.ts`, `src/validate.ts`: modelo, constantes y validación.
-- `src/state.ts`, `src/session.ts`, `src/storage.ts`: estado, sesión y migración desde almacenamiento heredado.
+La organización sigue la idea de Angular: `core/` para lo que existe una sola vez, `shared/` para lo que se reutiliza y `features/` para cada funcionalidad (se está pasando a esta estructura por fases; lo que aún no tiene carpeta sigue en `src/`).
+
+- `src/main.ts`: arranque, sesión, navegación y eventos (se irá repartiendo entre las funcionalidades).
+- `src/core/`: lo que existe una sola vez.
+  - `types.ts`, `config.ts`, `validate.ts`: modelo, constantes y validación.
+  - `state.ts`, `session.ts`, `storage.ts`: estado, sesión y migración desde almacenamiento heredado.
+  - `categories.ts`: lista de categorías de cada persona, icono y color automáticos, plan de borrado y detección en la entrada rápida (módulo puro).
+- `src/shared/`: piezas reutilizables.
+  - `calc.ts`, `format.ts`: cálculos y formato (módulos puros).
+  - `ui.ts`, `charts.ts`, `sync-ui.ts`, `sync-status.ts`, `auth-ui.ts`: interfaz compartida, gráficos, aviso de sincronización y acceso.
 - `src/firebase/`: cliente, autenticación, rutas, repositorio, mappers y sincronización con Firestore.
-- `src/calc.ts`, `src/format.ts`, `src/charts.ts`: cálculos, formato y gráficos.
 - `src/savings.ts`: cálculo del ahorro acumulado y validación de la base y los ajustes (módulo puro). `src/savings-ui.ts` pinta la pantalla Ahorro.
-- `src/categories.ts`: lista de categorías de cada persona, icono y color automáticos, plan de borrado y detección en la entrada rápida (módulo puro).
+- `src/expense-link.ts`: abrir «Añadir movimiento» relleno desde un enlace.
 - `src/io.ts`, `src/backup.ts`: importación, exportación y copias de seguridad.
 - `src/styles/`: `base.css` (tokens, tema y fuente), `layout.css` (estructura y navegación), `components.css` (piezas compartidas) y `screens.css` (estilos de cada pantalla).
 - `src/assets/fonts/`: fuente Rubik y su licencia.
-- `public/`: iconos de la PWA y favicon.
 - `vite.config.ts`: base `/gastos-app/`, manifiesto y service worker.
 - `tests/`: pruebas unitarias de cálculos, validación, importación, autenticación, sincronización y mappers.
 - `design/reference/`: capturas de referencia de diseño (no forma parte de la app).

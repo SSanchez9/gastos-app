@@ -1,5 +1,5 @@
-import { getSavingsSummary } from "./calc";
-import { isValidIsoDate, isValidMonthKey, shiftMonth } from "./format";
+import { getSavingsSummary } from "./shared/calc";
+import { isValidIsoDate, isValidMonthKey, shiftMonth } from "./shared/format";
 import type {
   AppData,
   IsoDate,
@@ -7,7 +7,7 @@ import type {
   Result,
   SavingsAdjustment,
   SavingsSettings,
-} from "./types";
+} from "./core/types";
 
 export const SAVINGS_TITLE_MAX_LENGTH = 60;
 
