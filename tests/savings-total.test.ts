@@ -67,10 +67,11 @@ describe("getSavingsOverview", () => {
 
   it("suma la base, lo que sobra cada mes y los ajustes", () => {
     const overview = getSavingsOverview(sample(), "2026-10");
-    expect(overview?.surplusCents).toBe(42000 + 56000 - 12000 + 51000);
+    // Octubre es el último mes con sueldo (en curso): lo que sobra no se suma.
+    expect(overview?.surplusCents).toBe(42000 + 56000 - 12000);
     expect(overview?.adjustmentsCents).toBe(15000 - 10000);
-    expect(overview?.totalCents).toBe(800000 + 137000 + 5000);
-    expect(overview?.countedMonths).toBe(4);
+    expect(overview?.totalCents).toBe(800000 + 86000 + 5000);
+    expect(overview?.countedMonths).toBe(3);
     expect(overview?.monthSurplusCents).toBe(51000);
   });
 
@@ -113,7 +114,7 @@ describe("getSavingsOverview", () => {
       898000,
       901000,
       901000,
-      942000,
+      891000,
     ]);
     expect(history[4]?.surplusCents).toBeNull();
   });

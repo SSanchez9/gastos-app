@@ -6,7 +6,6 @@ import {
   formatMoney,
   formatMonth,
   formatPercent,
-  getCurrentMonthKey,
 } from "./format";
 import { adjustmentValue, getSavingsOverview } from "./savings";
 import type { SavingsHistoryMonth, SavingsOverview } from "./savings";
@@ -79,9 +78,12 @@ function renderHero(overview: SavingsOverview | null, month: MonthKey): void {
     return;
   }
   renderTotal(overview.totalCents);
+  const { openMonth } = overview;
   savingsDom.totalNote.textContent =
-    "Se calcula solo: tu base más lo que te sobra cada mes.";
-  const inProgress = month === getCurrentMonthKey() ? " (en curso)" : "";
+    openMonth !== null && openMonth >= overview.baseMonth && openMonth <= month
+      ? `Tu base más lo que te sobra cada mes. ${capitalize(monthName(openMonth))} está en curso: se sumará cuando apuntes el siguiente sueldo.`
+      : "Se calcula solo: tu base más lo que te sobra cada mes.";
+  const inProgress = month === openMonth ? " (en curso, aún no se suma)" : "";
   if (overview.monthSurplusCents === null) {
     savingsDom.monthChip.textContent = `${capitalize(monthName(month))}: sin sueldo apuntado`;
   } else {

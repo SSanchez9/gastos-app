@@ -36,6 +36,11 @@ export interface SavingsOverview {
   surplusCents: number;
   /** Meses con sueldo que se han sumado. */
   countedMonths: number;
+  /**
+   * Mes en curso: el último con sueldo apuntado. Lo que sobra en él aún no es real
+   * (queda mes por delante), así que no se suma al total. null si no hay sueldos.
+   */
+  openMonth: MonthKey | null;
   /** Meses sin sueldo desde la base: no se suman. */
   missingIncomeMonths: MonthKey[];
   adjustmentsCents: number;
@@ -56,11 +61,20 @@ function surplusOf(data: AppData, month: MonthKey): number | null {
   return getSavingsSummary(data, month).savedCents;
 }
 
+/** Último mes con sueldo apuntado (el mes en curso), o null si no hay ninguno. */
+export function getOpenSavingsMonth(data: AppData): MonthKey | null {
+  let latest: MonthKey | null = null;
+  for (const month of Object.keys(data.income.byMonth))
+    if (latest === null || month > latest) latest = month;
+  return latest;
+}
+
 /** Ahorro al final de `month` (si es anterior a la base, null). */
 function totalThrough(
   data: AppData,
   savings: SavingsSettings,
   month: MonthKey,
+  openMonth: MonthKey | null,
 ): number | null {
   if (month < savings.baseMonth) return null;
   let total = savings.baseCents;
@@ -69,7 +83,7 @@ function totalThrough(
     current <= month;
     current = shiftMonth(current, 1)
   )
-    total += surplusOf(data, current) ?? 0;
+    if (current !== openMonth) total += surplusOf(data, current) ?? 0;
   for (const adjustment of savings.adjustments) {
     const adjustmentMonth = adjustment.date.slice(0, 7);
     if (adjustmentMonth >= savings.baseMonth && adjustmentMonth <= month)
@@ -80,8 +94,10 @@ function totalThrough(
 
 /**
  * Resumen de la pantalla Ahorro hasta el mes elegido. Devuelve null si la persona aún
- * no ha indicado su ahorro base. Los meses sin sueldo no suman (nunca se supone uno)
- * y los ajustes anteriores a la base no cuentan: ya forman parte de ella.
+ * no ha indicado su ahorro base. Los meses sin sueldo no suman (nunca se supone uno),
+ * lo que sobra en el mes en curso (el último con sueldo) tampoco, y los ajustes
+ * anteriores a la base no cuentan: ya forman parte de ella. Los ajustes del mes en
+ * curso sí cuentan, porque son dinero que ya ha entrado o salido.
  */
 export function getSavingsOverview(
   data: AppData,
@@ -89,6 +105,7 @@ export function getSavingsOverview(
 ): SavingsOverview | null {
   const savings = data.savings;
   if (savings === undefined) return null;
+  const openMonth = getOpenSavingsMonth(data);
 
   let surplusCents = 0;
   let countedMonths = 0;
@@ -98,6 +115,7 @@ export function getSavingsOverview(
     current <= month;
     current = shiftMonth(current, 1)
   ) {
+    if (current === openMonth) continue;
     const surplus = surplusOf(data, current);
     if (surplus === null) missingIncomeMonths.push(current);
     else {
@@ -117,7 +135,7 @@ export function getSavingsOverview(
     return {
       month: historyMonth,
       surplusCents: surplusOf(data, historyMonth),
-      totalCents: totalThrough(data, savings, historyMonth),
+      totalCents: totalThrough(data, savings, historyMonth, openMonth),
     };
   });
 
@@ -127,6 +145,7 @@ export function getSavingsOverview(
     beforeBase: month < savings.baseMonth,
     surplusCents,
     countedMonths,
+    openMonth,
     missingIncomeMonths,
     adjustmentsCents,
     totalCents: savings.baseCents + surplusCents + adjustmentsCents,
