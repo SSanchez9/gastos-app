@@ -6,20 +6,12 @@ import { registerSW } from "virtual:pwa-register";
 import { initAuthUi } from "./shared/auth-ui";
 import { initBackup } from "./backup";
 import { renderChart } from "./shared/charts";
-import { getCategories, guessCategoryFromText } from "./core/categories";
 import { isCategoryFilter } from "./core/config";
 import {
   parseExpenseLink,
   stripExpenseLinkParams,
-  type ExpenseLink,
-} from "./expense-link";
-import {
-  centsToInputString,
-  eurosToCents,
-  getMonthKey,
-  getTodayIso,
-  shiftMonth,
-} from "./shared/format";
+} from "./features/movements/expense-link";
+import { getTodayIso, shiftMonth } from "./shared/format";
 import { mountBudget, renderBudget } from "./features/budget/budget.screen";
 import { mountGoals, renderGoals } from "./features/goals/goals.screen";
 import { mountWallets, renderWallets } from "./features/wallets/wallets.screen";
@@ -30,24 +22,24 @@ import {
   renderCategories,
 } from "./features/categories/categories.screen";
 import { mountIncome, renderIncome } from "./features/income/income.screen";
+import {
+  cancelEditingIfAny,
+  closeExpenseDialog,
+  mountExpenseDialog,
+  openExpenseFromLink,
+  openNewExpense,
+} from "./features/movements/expense-dialog";
+import { mountMovements, renderMovements } from "./features/movements/movements.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
 import { initSyncUi } from "./shared/sync-ui";
-import type { AppState, CategoryKey } from "./core/types";
+import type { AppState } from "./core/types";
 import {
   dom,
-  fillForm,
   initCategorySelects,
-  readExpenseForm,
   renderApp,
-  renderQuickEntryPreview,
-  resetForm,
-  setEditMode,
-  showExpenseSavedToast,
-  showFormError,
   setAmountsHidden,
-  showCompleteExpenseForm,
   showToast,
 } from "./shared/ui";
 
@@ -90,6 +82,7 @@ themeToggle?.addEventListener("click", () => {
 function render(appState: AppState): void {
   renderApp(appState);
   renderIncome(appState);
+  renderMovements(appState);
   renderBudget(appState);
   renderGoals(appState);
   renderWallets(appState);
@@ -147,18 +140,10 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   const screen = link.dataset["screenTarget"];
   if (screen === "add") {
-    const dialog = document.getElementById("expense-dialog");
-    if (dialog instanceof HTMLDialogElement && !dialog.open) {
-      editingId = null;
-      setEditMode(false);
-      dom.quickEntry.value = "";
-      renderQuickEntryPreview(null);
-      dialog.showModal();
-    }
+    openNewExpense();
     return;
   }
-  const openDialog = document.getElementById("expense-dialog");
-  if (openDialog instanceof HTMLDialogElement && openDialog.open) cancelEditing();
+  closeExpenseDialog();
   if (screen) window.location.hash = screen;
   syncScreenNavigation();
 });
@@ -167,181 +152,10 @@ dom.eyeToggle.addEventListener("click", () => {
   setAmountsHidden(dom.eyeToggle.getAttribute("aria-pressed") !== "true");
 });
 
-let editingId: string | null = null;
+// ---------- Movimientos y diálogo de añadir ----------
 
-function cancelEditing(closeDialog = true): void {
-  editingId = null;
-  setEditMode(false);
-  resetForm({ keepContext: false });
-  const dialog = document.getElementById("expense-dialog");
-  if (closeDialog && dialog instanceof HTMLDialogElement && dialog.open) dialog.close();
-}
-
-const expenseDialog = document.getElementById("expense-dialog");
-if (expenseDialog instanceof HTMLDialogElement) {
-  document
-    .getElementById("expense-dialog-close")
-    ?.addEventListener("click", () => cancelEditing());
-  dom.completeExpense.addEventListener("click", () => showCompleteExpenseForm());
-  expenseDialog.addEventListener("click", (event) => {
-    if (event.target === expenseDialog) cancelEditing();
-  });
-  expenseDialog.addEventListener("cancel", () => {
-    const wasEditing = editingId !== null;
-    editingId = null;
-    setEditMode(false);
-    resetForm({ keepContext: !wasEditing });
-  });
-}
-
-// ---------- Formulario de gastos ----------
-
-async function handleExpenseSubmit(): Promise<void> {
-  const input = readExpenseForm();
-  if (!input.ok) {
-    showFormError(input.error);
-    return;
-  }
-
-  const idBeingEdited = editingId;
-  dom.submit.disabled = true;
-  const result =
-    idBeingEdited === null
-      ? await state.addExpense(input.value)
-      : await state.updateExpense(idBeingEdited, input.value);
-  dom.submit.disabled = false;
-
-  if (!result.ok) {
-    showFormError(result.error);
-    return;
-  }
-
-  // Muestra el mes y la categoría del gasto guardado para que se vea en la lista.
-  state.setSelectedMonth(getMonthKey(result.value.date));
-  const { categoryFilter } = state.getState().ui;
-  if (categoryFilter !== "all" && categoryFilter !== result.value.category) {
-    state.setCategoryFilter("all");
-  }
-
-  showExpenseSavedToast(result.value, idBeingEdited !== null);
-  if (idBeingEdited !== null) {
-    cancelEditing();
-  } else {
-    resetForm({ keepContext: true });
-    if (expenseDialog instanceof HTMLDialogElement && expenseDialog.open)
-      expenseDialog.close();
-  }
-}
-
-dom.form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  void handleExpenseSubmit();
-});
-
-dom.cancel.addEventListener("click", () => cancelEditing());
-
-// Entrada rápida: interpreta textos como «12 café» o «45 supermercado ayer».
-const quickEntryInput = document.getElementById("quick-entry-input");
-const quickEntrySubmit = document.getElementById("quick-entry-submit");
-if (
-  quickEntryInput instanceof HTMLInputElement &&
-  quickEntrySubmit instanceof HTMLButtonElement
-) {
-  /** Interpreta textos como «12 café» o «45 supermercado ayer». */
-  const parseQuickEntry = (
-    raw: string,
-  ): { amount: string; words: string; category: CategoryKey; date: string } | null => {
-    const amountMatch = raw.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)(?:\s|€|$)/);
-    const amount = amountMatch?.[1];
-    if (!amountMatch || amount === undefined) return null;
-    const words = raw
-      .replace(amountMatch[0], " ")
-      .replace(/\b(?:hoy|ayer)\b/gi, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    const category = guessCategoryFromText(raw, getCategories(state.getState().data));
-    if (category === null) return null;
-    const date = new Date();
-    if (/\bayer\b/i.test(raw)) date.setDate(date.getDate() - 1);
-    return {
-      amount: amount.replace(".", ","),
-      words,
-      category,
-      date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`,
-    };
-  };
-  const addQuickEntry = (): void => {
-    const parsed = parseQuickEntry(quickEntryInput.value.trim());
-    if (parsed === null) {
-      quickEntryInput.setCustomValidity("Escribe un importe, por ejemplo: 12 café");
-      quickEntryInput.reportValidity();
-      return;
-    }
-    quickEntryInput.setCustomValidity("");
-    cancelEditing(false);
-    dom.amount.value = parsed.amount;
-    dom.note.value = parsed.words;
-    dom.categoryPicker
-      .querySelector<HTMLButtonElement>(`[data-category="${parsed.category}"]`)
-      ?.click();
-    dom.date.value = parsed.date;
-    dom.form.requestSubmit();
-    quickEntryInput.value = "";
-    renderQuickEntryPreview(null);
-  };
-  quickEntrySubmit.addEventListener("click", addQuickEntry);
-  quickEntryInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      addQuickEntry();
-    }
-  });
-  quickEntryInput.addEventListener("input", () => {
-    quickEntryInput.setCustomValidity("");
-    const parsed = parseQuickEntry(quickEntryInput.value.trim());
-    const amountCents = parsed === null ? null : eurosToCents(parsed.amount);
-    renderQuickEntryPreview(
-      parsed === null || amountCents === null
-        ? null
-        : { amountCents, category: parsed.category, date: parsed.date },
-    );
-  });
-}
-
-// ---------- Acciones de la lista (editar y eliminar) ----------
-
-async function handleDelete(id: string): Promise<void> {
-  const result = await state.deleteExpense(id);
-  if (!result.ok) {
-    window.alert(result.error);
-    return;
-  }
-  if (editingId === id) cancelEditing();
-}
-
-dom.rows.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLButtonElement>("button[data-action]");
-  if (button === null) return;
-
-  const id = button.dataset["id"];
-  if (id === undefined) return;
-  const expense = state.getState().data.expenses.find((item) => item.id === id);
-  if (expense === undefined) return;
-
-  button.closest("details")?.removeAttribute("open");
-  if (button.dataset["action"] === "edit") {
-    editingId = id;
-    setEditMode(true);
-    fillForm(expense);
-    if (expenseDialog instanceof HTMLDialogElement && !expenseDialog.open)
-      expenseDialog.showModal();
-  } else if (button.dataset["action"] === "delete") {
-    if (window.confirm("¿Eliminar este gasto? Esta acción no se puede deshacer.")) {
-      void handleDelete(id);
-    }
-  }
-});
+mountExpenseDialog();
+mountMovements();
 
 mountIncome();
 
@@ -423,23 +237,6 @@ if (searchWithoutLink !== window.location.search) {
   history.replaceState(history.state, "", `${pathname}${searchWithoutLink}${hash}`);
 }
 
-/** Abre el formulario completo con los datos del enlace. No guarda nada. */
-function openExpenseFromLink(link: ExpenseLink): void {
-  if (!(expenseDialog instanceof HTMLDialogElement)) return;
-  cancelEditing(false);
-  dom.quickEntry.value = "";
-  renderQuickEntryPreview(null);
-  dom.amount.value = centsToInputString(link.amountCents);
-  dom.note.value = link.note;
-  dom.date.value = link.date ?? getTodayIso();
-  const category = guessCategoryFromText(link.note, getCategories(state.getState().data));
-  dom.categoryPicker
-    .querySelector<HTMLButtonElement>(`[data-category="${category}"]`)
-    ?.click();
-  if (!expenseDialog.open) expenseDialog.showModal();
-  showCompleteExpenseForm();
-}
-
 // ---------- Arranque ----------
 
 initCategorySelects();
@@ -468,7 +265,7 @@ render(state.getState());
 initBackup({
   onDataReplaced: () => {
     // Si estabas editando un gasto que ya no existe tras importar, se cancela la edición.
-    if (editingId !== null) cancelEditing();
+    cancelEditingIfAny();
   },
 });
 initSyncUi();
@@ -479,7 +276,7 @@ subscribeSession((session) => {
     state.startSync(session.user.uid);
   } else {
     state.stopSync();
-    if (editingId !== null) cancelEditing();
+    cancelEditingIfAny();
   }
 });
 initAuthUi();

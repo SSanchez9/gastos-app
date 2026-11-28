@@ -3,17 +3,14 @@ import {
   categoryIncomeShares,
   dailyBudgetAllowance,
   expensesOfMonth,
-  filterExpenses,
   getSavingsSummary,
   sumCents,
 } from "./calc";
 import type { MonthComparison } from "./calc";
 import { dueDateOf, isRegisteredIn } from "../features/recurring/recurring";
 import { findCategory, getCategories } from "../core/categories";
-import { isBuiltInCategoryKey, isCategoryKey } from "../core/config";
+import { isBuiltInCategoryKey } from "../core/config";
 import {
-  centsToInputString,
-  eurosToCents,
   formatDate,
   formatDayHeading,
   formatMoney,
@@ -27,10 +24,7 @@ import type {
   BuiltInCategoryKey,
   CategoryColor,
   CategoryKey,
-  Expense,
   IsoDate,
-  NewExpense,
-  Result,
   UserCategory,
 } from "../core/types";
 
@@ -264,14 +258,6 @@ export function showToast(message: string): void {
   }, 3200);
 }
 
-export function showExpenseSavedToast(expense: Expense, edited: boolean): void {
-  showToast(
-    edited
-      ? "Cambios guardados."
-      : `Movimiento añadido: ${formatMoney(expense.amountCents)} en ${categoryInfo(expense.category).name}.`,
-  );
-}
-
 export function createOption(value: string, label: string): HTMLOptionElement {
   const option = document.createElement("option");
   option.value = value;
@@ -351,7 +337,7 @@ function renderCategoryControls(): void {
   syncCategoryPicker();
 }
 
-function syncCategoryPicker(): void {
+export function syncCategoryPicker(): void {
   for (const button of dom.categoryPicker.querySelectorAll<HTMLButtonElement>(
     "[data-category]",
   )) {
@@ -371,110 +357,6 @@ function syncFilterChips(): void {
       String(button.dataset["filter"] === dom.filterCategory.value),
     );
   }
-}
-
-// ---------- Formulario de gastos ----------
-
-export function showFormError(message: string): void {
-  dom.formError.textContent = message;
-  dom.formError.hidden = false;
-}
-
-export function clearFormError(): void {
-  dom.formError.textContent = "";
-  dom.formError.hidden = true;
-}
-
-/** Lee el formulario. La validación completa la repite state.ts. */
-export function readExpenseForm(): Result<NewExpense> {
-  const amountCents = eurosToCents(dom.amount.value);
-  if (amountCents === null) {
-    return { ok: false, error: "Introduce un importe válido, por ejemplo 12,50." };
-  }
-  const category = dom.category.value;
-  if (!isCategoryKey(category)) {
-    return { ok: false, error: "Elige una categoría." };
-  }
-  return {
-    ok: true,
-    value: {
-      amountCents,
-      category,
-      date: dom.date.value,
-      note: dom.note.value,
-      ...(dom.wallet.value ? { walletId: dom.wallet.value } : {}),
-    },
-  };
-}
-
-export function setEditMode(editing: boolean): void {
-  dom.formTitle.textContent = editing ? "Editar movimiento" : "Añadir movimiento";
-  dom.submit.textContent = editing ? "Guardar cambios" : "Añadir";
-  dom.cancel.hidden = !editing;
-  dom.quickEntryPanel.hidden = editing;
-  dom.form.hidden = !editing;
-  dom.completeExpense.setAttribute("aria-expanded", String(editing));
-}
-
-export function showCompleteExpenseForm(): void {
-  dom.quickEntryPanel.hidden = true;
-  dom.form.hidden = false;
-  dom.completeExpense.setAttribute("aria-expanded", "true");
-  dom.amount.focus();
-}
-
-/** Carga un gasto en el formulario para editarlo. */
-export function fillForm(expense: Expense): void {
-  dom.amount.value = centsToInputString(expense.amountCents);
-  dom.date.value = expense.date;
-  dom.category.value = expense.category;
-  syncCategoryPicker();
-  dom.note.value = expense.note;
-  dom.wallet.value = expense.walletId ?? "";
-  clearFormError();
-  dom.amount.focus();
-}
-
-/**
- * Vacía el formulario. Con keepContext se conservan fecha y categoría,
- * útil para anotar varios gastos seguidos.
- */
-export function resetForm(options: { keepContext: boolean }): void {
-  dom.amount.value = "";
-  dom.note.value = "";
-  if (!options.keepContext) {
-    dom.date.value = getTodayIso();
-    dom.category.selectedIndex = 0;
-  }
-  syncCategoryPicker();
-  clearFormError();
-  dom.amount.focus();
-}
-
-export interface QuickEntryPreview {
-  amountCents: number;
-  category: CategoryKey;
-  date: IsoDate;
-}
-
-/** Muestra lo que la entrada rápida ha entendido antes de guardar. */
-export function renderQuickEntryPreview(preview: QuickEntryPreview | null): void {
-  if (preview === null) {
-    dom.quickEntryPreview.replaceChildren();
-    dom.quickEntryPreview.hidden = true;
-    return;
-  }
-  const chip = (icon: string, text: string): HTMLLIElement => {
-    const item = el("li", "pill pill--surface");
-    item.append(createIcon(icon, "icon icon--sm"), el("span", "", text));
-    return item;
-  };
-  dom.quickEntryPreview.replaceChildren(
-    chip("wallet", formatMoney(preview.amountCents)),
-    chip(categoryInfo(preview.category).icon, categoryInfo(preview.category).name),
-    chip("calendar", relativeDayLabel(preview.date)),
-  );
-  dom.quickEntryPreview.hidden = false;
 }
 
 // ---------- Inicio: resumen ----------
@@ -597,8 +479,6 @@ function renderSummary(state: AppState): void {
   const spentCents = sumCents(expensesOfMonth(expenses, month));
   dom.spent.textContent = formatMoney(spentCents);
   dom.breakdownTotal.textContent = formatMoney(spentCents);
-  dom.movementsTotal.textContent = formatMoney(spentCents);
-  dom.movementsTotalLabel.textContent = `Gastado en ${monthName(month)}`;
 
   const comparison = describeComparison(compareWithPreviousMonth(expenses, month));
   dom.spentCompare.textContent = comparison.text;
@@ -644,69 +524,6 @@ export function groupByDay<T extends { date: IsoDate }>(
 
 export function createDayHeading(date: IsoDate, tag: "h2" | "h3"): HTMLElement {
   return el(tag, "day__title", formatDayHeading(date, getTodayIso()));
-}
-
-/** Lápiz y papelera de un movimiento; main.ts los atiende por data-action. */
-function createExpenseActions(expense: Expense): HTMLSpanElement {
-  const actions = el("span", "row__actions");
-  for (const [action, verb, icon] of [
-    ["edit", "Editar", "edit"],
-    ["delete", "Eliminar", "trash"],
-  ] as const) {
-    const button = el(
-      "button",
-      action === "delete" ? "icon-btn icon-btn--danger" : "icon-btn",
-    );
-    button.type = "button";
-    button.dataset["action"] = action;
-    button.dataset["id"] = expense.id;
-    button.setAttribute(
-      "aria-label",
-      `${verb} gasto de ${formatMoney(expense.amountCents)} del ${formatDate(expense.date)}`,
-    );
-    button.append(createIcon(icon, "icon icon--sm"));
-    actions.append(button);
-  }
-  return actions;
-}
-
-function createExpenseRow(expense: Expense): HTMLLIElement {
-  const label = categoryInfo(expense.category).name;
-  const title = expense.note || label;
-  const text = el("span", "row__text");
-  text.append(
-    el("span", "row__title", title),
-    el("span", "row__meta", expense.note ? label : "Sin nota"),
-  );
-  const row = el("li", "row");
-  row.append(
-    createCategoryBlob(expense.category),
-    text,
-    createMoney(expense.amountCents, "row__amount", "−"),
-    createExpenseActions(expense),
-  );
-  return row;
-}
-
-function renderExpenseList(state: AppState): void {
-  const { selectedMonth, categoryFilter } = state.ui;
-  const expenses = filterExpenses(state.data.expenses, selectedMonth, categoryFilter);
-
-  dom.rows.replaceChildren(
-    ...groupByDay(expenses).map(([date, items]) => {
-      const day = el("section", "day");
-      const list = el("ul", "rows");
-      list.append(...items.map(createExpenseRow));
-      day.append(createDayHeading(date, "h2"), list);
-      return day;
-    }),
-  );
-  dom.tableWrap.hidden = expenses.length === 0;
-  dom.listEmpty.hidden = expenses.length > 0;
-  dom.listEmpty.textContent =
-    categoryFilter === "all"
-      ? "No hay gastos en este mes."
-      : "No hay gastos de esta categoría en este mes.";
 }
 
 function renderRecentActivity(state: AppState): void {
@@ -1082,7 +899,6 @@ export function renderApp(state: AppState): void {
   syncFilterChips();
   renderIncome(state);
   renderSummary(state);
-  renderExpenseList(state);
   renderRecentActivity(state);
   renderHomeHighlights(state);
   renderMoreStates(state);

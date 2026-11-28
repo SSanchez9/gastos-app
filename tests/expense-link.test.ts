@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseExpenseLink, stripExpenseLinkParams } from "../src/expense-link";
+import {
+  parseExpenseLink,
+  stripExpenseLinkParams,
+} from "../src/features/movements/expense-link";
 
 describe("parseExpenseLink", () => {
   it.each([

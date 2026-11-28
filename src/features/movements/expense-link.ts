@@ -1,6 +1,6 @@
-import { NOTE_MAX_LENGTH } from "./core/config";
-import { eurosToCents, isValidIsoDate } from "./shared/format";
-import type { IsoDate } from "./core/types";
+import { NOTE_MAX_LENGTH } from "../../core/config";
+import { eurosToCents, isValidIsoDate } from "../../shared/format";
+import type { IsoDate } from "../../core/types";
 
 /** Parámetros del enlace que abre «Añadir movimiento» ya relleno (p. ej. desde Atajos). */
 const LINK_PARAMS = ["nuevo", "importe", "comercio", "fecha"] as const;
