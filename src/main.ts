@@ -29,6 +29,7 @@ import {
   mountCategories,
   renderCategories,
 } from "./features/categories/categories.screen";
+import { mountIncome, renderIncome } from "./features/income/income.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
@@ -88,6 +89,7 @@ themeToggle?.addEventListener("click", () => {
 /** Sincroniza toda la pantalla con el estado. */
 function render(appState: AppState): void {
   renderApp(appState);
+  renderIncome(appState);
   renderBudget(appState);
   renderGoals(appState);
   renderWallets(appState);
@@ -341,124 +343,7 @@ dom.rows.addEventListener("click", (event) => {
   }
 });
 
-const incomeEntryForm = document.getElementById("income-entry-form");
-const incomeEntryDate = document.getElementById("income-entry-date");
-const incomeEntryAmount = document.getElementById("income-entry-amount");
-const incomeEntryTitle = document.getElementById("income-entry-title");
-const incomeEntryError = document.getElementById("income-entry-error");
-if (incomeEntryDate instanceof HTMLInputElement) incomeEntryDate.value = getTodayIso();
-if (incomeEntryForm instanceof HTMLFormElement) {
-  incomeEntryForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (
-      !(incomeEntryTitle instanceof HTMLInputElement) ||
-      !(incomeEntryAmount instanceof HTMLInputElement) ||
-      !(incomeEntryDate instanceof HTMLInputElement)
-    )
-      return;
-    const amountCents = eurosToCents(incomeEntryAmount.value);
-    if (amountCents === null) {
-      if (incomeEntryError instanceof HTMLParagraphElement) {
-        incomeEntryError.textContent = "Introduce un importe válido.";
-        incomeEntryError.hidden = false;
-      }
-      return;
-    }
-    void state
-      .addIncomeEntry({
-        title: incomeEntryTitle.value,
-        amountCents,
-        date: incomeEntryDate.value,
-      })
-      .then((result) => {
-        if (!result.ok) {
-          if (incomeEntryError instanceof HTMLParagraphElement) {
-            incomeEntryError.textContent = result.error;
-            incomeEntryError.hidden = false;
-          }
-          return;
-        }
-        incomeEntryForm.reset();
-        incomeEntryDate.value = getTodayIso();
-        if (incomeEntryError instanceof HTMLParagraphElement)
-          incomeEntryError.hidden = true;
-      });
-  });
-}
-
-document.getElementById("income-entry-list")?.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLButtonElement>("button[data-action]");
-  const id = button?.dataset["id"];
-  if (!button || !id) return;
-  const action = button.dataset["action"];
-  const current = state.getState();
-  const legacyId = `legacy-income:${current.ui.selectedMonth}`;
-  const entry = (current.data.incomeEntries ?? []).find((item) => item.id === id);
-
-  // Edición dentro de la fila: el formulario está oculto en el mismo elemento.
-  const row = button.closest<HTMLLIElement>(".row--editable");
-  const editForm = row?.querySelector<HTMLElement>(".inline-edit");
-  if (action === "income-edit" || action === "income-cancel") {
-    if (!row || !editForm) return;
-    const editing = action === "income-edit";
-    row.classList.toggle("is-editing", editing);
-    editForm.hidden = !editing;
-    if (editing) editForm.querySelector<HTMLInputElement>("input")?.focus();
-    else row.querySelector<HTMLButtonElement>('[data-action="income-edit"]')?.focus();
-    return;
-  }
-  // Guardar o eliminar exige que el ingreso exista en el estado actual.
-  if (!entry && id !== legacyId) return;
-  if (action === "income-save") {
-    if (!editForm) return;
-    const field = (name: string): HTMLInputElement | null =>
-      editForm.querySelector<HTMLInputElement>(`[data-income-field="${name}"]`);
-    const error = editForm.querySelector<HTMLParagraphElement>("[data-income-error]");
-    const showError = (message: string): void => {
-      if (!error) return;
-      error.textContent = message;
-      error.hidden = false;
-    };
-    const amountCents = eurosToCents(field("amount")?.value ?? "");
-    if (amountCents === null) {
-      showError("Introduce un importe válido, por ejemplo 1.250,00.");
-      return;
-    }
-    button.disabled = true;
-    const saving = entry
-      ? state.updateIncomeEntry(id, {
-          title: field("title")?.value ?? entry.title,
-          amountCents,
-          date: field("date")?.value ?? entry.date,
-        })
-      : state.setIncome(current.ui.selectedMonth, amountCents);
-    void saving.then((result) => {
-      button.disabled = false;
-      // Si se guarda, la suscripción vuelve a pintar la lista con el formulario cerrado.
-      if (!result.ok) showError(result.error);
-    });
-    return;
-  }
-
-  if (action !== "income-delete") return;
-  if (!entry) {
-    if (window.confirm("¿Eliminar el ingreso mensual guardado este mes?")) {
-      void state.clearIncome(current.ui.selectedMonth).then((result) => {
-        if (!result.ok) window.alert(result.error);
-      });
-    }
-    return;
-  }
-  if (window.confirm(`¿Eliminar el ingreso «${entry.title}»?`)) {
-    const deletion = entry.legacySourceMonth
-      ? state.clearIncome(entry.legacySourceMonth)
-      : state.deleteIncomeEntry(id);
-    void deletion.then((result) => {
-      if (!result.ok) window.alert(result.error);
-    });
-  }
-});
+mountIncome();
 
 mountRecurring();
 

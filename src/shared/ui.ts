@@ -482,14 +482,6 @@ export function renderQuickEntryPreview(preview: QuickEntryPreview | null): void
 function renderIncome(state: AppState): void {
   const month = state.ui.selectedMonth;
   const savings = getSavingsSummary(state.data, month);
-  const incomeMonthLabel = document.getElementById("income-month-label");
-  const incomeTotalMonth = document.getElementById("income-total-month");
-  if (incomeMonthLabel) incomeMonthLabel.textContent = monthTitle(month);
-  if (incomeTotalMonth)
-    incomeTotalMonth.textContent = formatMonth(month).replace(" de ", " ");
-
-  dom.income.textContent =
-    savings.incomeCents === null ? "—" : formatMoney(savings.incomeCents);
   dom.saved.textContent =
     savings.savedCents === null ? "—" : formatMoney(savings.savedCents);
 
@@ -540,138 +532,6 @@ function renderIncome(state: AppState): void {
   }
   dom.savedNote.textContent = noteText;
   dom.savedNote.className = `card__note card__note--${noteKind}`;
-}
-
-function renderIncomeEntries(state: AppState): void {
-  const list = document.getElementById("income-entry-list");
-  const empty = document.getElementById("income-entry-empty");
-  const countLabel = document.getElementById("income-entry-count");
-  const month = state.ui.selectedMonth;
-  const entries = (state.data.incomeEntries ?? [])
-    .filter((entry) => entry.date.slice(0, 7) === month)
-    .map((entry) => ({
-      id: entry.id,
-      title: entry.legacySourceMonth ? "Ingreso mensual" : entry.title,
-      amountCents: entry.amountCents,
-      dateLabel: entry.legacySourceMonth
-        ? formatMonth(entry.legacySourceMonth)
-        : formatDate(entry.date),
-      sortDate: entry.date,
-      createdAt: entry.createdAt,
-      legacy: false,
-    }));
-  const migratedMonths = new Set(state.data.migratedIncomeMonths ?? []);
-  for (const [legacyMonth, amountCents] of Object.entries(state.data.income.byMonth)) {
-    if (legacyMonth !== month || migratedMonths.has(legacyMonth)) continue;
-    entries.push({
-      id: `legacy-income:${legacyMonth}`,
-      title: "Ingreso mensual",
-      amountCents,
-      dateLabel: formatMonth(legacyMonth),
-      sortDate: `${legacyMonth}-01`,
-      createdAt: 0,
-      legacy: true,
-    });
-  }
-  entries.sort(
-    (a, b) => b.sortDate.localeCompare(a.sortDate) || b.createdAt - a.createdAt,
-  );
-  const count = entries.length;
-  if (countLabel)
-    countLabel.textContent = `${count} ${count === 1 ? "ingreso" : "ingresos"}`;
-  if (list instanceof HTMLUListElement) {
-    list.replaceChildren(
-      ...entries.map((entry) => {
-        const item = el("li", "row row--editable");
-        const detail = el("span", "row__text");
-        detail.append(
-          el("span", "row__title", entry.title),
-          el("span", "row__meta", entry.dateLabel),
-        );
-        const actions = el("span", "row__actions");
-        for (const [action, label, icon] of [
-          ["income-edit", "Editar", "edit"],
-          ["income-delete", "Eliminar", "trash"],
-        ] as const) {
-          const button = el(
-            "button",
-            action === "income-delete" ? "icon-btn icon-btn--danger" : "icon-btn",
-          );
-          button.type = "button";
-          button.dataset["action"] = action;
-          button.dataset["id"] = entry.id;
-          button.setAttribute("aria-label", `${label} ${entry.title}`);
-          button.append(createIcon(icon, "icon icon--sm"));
-          actions.append(button);
-        }
-        item.append(
-          createBlob("arrow-in", "mint"),
-          detail,
-          createMoney(entry.amountCents, "row__amount row__amount--in", "+"),
-          actions,
-          createIncomeEditForm(entry),
-        );
-        return item;
-      }),
-    );
-  }
-  if (empty instanceof HTMLParagraphElement) empty.hidden = count > 0;
-}
-
-/**
- * Formulario de edición de un ingreso, oculto dentro de su fila. El ingreso mensual
- * heredado (income.byMonth) solo admite cambiar el importe.
- */
-function createIncomeEditForm(entry: {
-  id: string;
-  title: string;
-  amountCents: number;
-  sortDate: IsoDate;
-  legacy: boolean;
-}): HTMLDivElement {
-  const form = el("div", "inline-edit");
-  form.hidden = true;
-  form.setAttribute("role", "group");
-  form.setAttribute("aria-label", `Editar ${entry.title}`);
-  const field = (
-    name: "title" | "amount" | "date",
-    labelText: string,
-    value: string,
-  ): void => {
-    const wrap = el("div", "field");
-    const input = el("input", "field__input");
-    input.id = `income-edit-${name}-${entry.id}`;
-    input.value = value;
-    input.required = true;
-    input.autocomplete = "off";
-    input.dataset["incomeField"] = name;
-    if (name === "title") input.maxLength = 80;
-    if (name === "amount") input.inputMode = "decimal";
-    if (name === "date") input.type = "date";
-    const label = el("label", "field__label", labelText);
-    label.htmlFor = input.id;
-    wrap.append(label, input);
-    form.append(wrap);
-  };
-  if (!entry.legacy) field("title", "Título", entry.title);
-  field("amount", "Importe (€)", centsToInputString(entry.amountCents));
-  if (!entry.legacy) field("date", "Fecha", entry.sortDate);
-  const error = el("p", "form__error");
-  error.setAttribute("role", "alert");
-  error.dataset["incomeError"] = "true";
-  error.hidden = true;
-  const actions = el("div", "button-group");
-  const save = el("button", "button button--small", "Guardar cambios");
-  save.type = "button";
-  save.dataset["action"] = "income-save";
-  save.dataset["id"] = entry.id;
-  const cancel = el("button", "button button--ghost button--small", "Cancelar");
-  cancel.type = "button";
-  cancel.dataset["action"] = "income-cancel";
-  cancel.dataset["id"] = entry.id;
-  actions.append(save, cancel);
-  form.append(error, actions);
-  return form;
 }
 
 type Trend = "up" | "down" | "flat" | "none";
@@ -1221,7 +1081,6 @@ export function renderApp(state: AppState): void {
   dom.filterCategory.value = state.ui.categoryFilter;
   syncFilterChips();
   renderIncome(state);
-  renderIncomeEntries(state);
   renderSummary(state);
   renderExpenseList(state);
   renderRecentActivity(state);
