@@ -21,6 +21,7 @@ import {
   shiftMonth,
 } from "./shared/format";
 import { mountBudget, renderBudget } from "./features/budget/budget.screen";
+import { mountGoals, renderGoals } from "./features/goals/goals.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
@@ -82,6 +83,7 @@ themeToggle?.addEventListener("click", () => {
 function render(appState: AppState): void {
   renderApp(appState);
   renderBudget(appState);
+  renderGoals(appState);
   renderChart(appState);
   renderSavings(appState);
   syncScreenNavigation();
@@ -464,21 +466,7 @@ if (recurringAddToggle instanceof HTMLButtonElement && recurringForm) {
 
 mountBudget();
 
-form("goal-form")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearPlannerError("goal-error");
-  const name = input("goal-name")?.value.trim() ?? "";
-  const cents = eurosToCents(input("goal-target")?.value ?? "");
-  const dueDate = input("goal-date")?.value || null;
-  if (!name || cents === null) {
-    showPlannerError("goal-error", "Añade un nombre y un importe objetivo válido.");
-    return;
-  }
-  void state.addSavingsGoal({ name, targetCents: cents, dueDate }).then((result) => {
-    if (!result.ok) showPlannerError("goal-error", result.error);
-    else form("goal-form")?.reset();
-  });
-});
+mountGoals();
 
 recurringForm?.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -567,35 +555,6 @@ form("transfer-form")?.addEventListener("submit", (event) => {
       if (!result.ok) showPlannerError("transfer-error", result.error);
       else input("transfer-amount")!.value = "";
     });
-});
-
-document.getElementById("goals-list")?.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLButtonElement>("button[data-action]");
-  if (!button?.dataset["id"]) return;
-  const id = button.dataset["id"];
-  const action = button.dataset["action"];
-  if (action === "goal-delete") {
-    if (window.confirm("¿Eliminar esta meta de ahorro?"))
-      void state.deleteSavingsGoal(id).then((result) => {
-        if (!result.ok) window.alert(result.error);
-      });
-  }
-  if (action === "goal-add") {
-    const contribution = document.querySelector<HTMLInputElement>(
-      `[data-goal-contribution="${id}"]`,
-    );
-    const cents = eurosToCents(contribution?.value ?? "");
-    if (cents === null) {
-      contribution?.reportValidity();
-      contribution?.focus();
-      return;
-    }
-    void state.contributeToGoal(id, cents).then((result) => {
-      if (!result.ok) window.alert(result.error);
-      else if (contribution) contribution.value = "";
-    });
-  }
 });
 
 document.getElementById("recurring-list")?.addEventListener("click", async (event) => {

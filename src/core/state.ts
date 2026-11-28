@@ -28,7 +28,6 @@ import type {
   NewExpense,
   Result,
   RecurringExpense,
-  SavingsGoal,
   Wallet,
   WalletKind,
   WalletTransfer,
@@ -426,62 +425,6 @@ export async function saveFinancialSettings(
   const saved = await repository.saveFinanceSettings(writable.value, settings);
   if (saved.ok) publish({ ...state, data: { ...state.data, ...settings } });
   return saved;
-}
-
-export function addSavingsGoal(
-  input: Omit<SavingsGoal, "id" | "savedCents" | "createdAt">,
-): Promise<Result<null>> {
-  const goal: SavingsGoal = {
-    ...input,
-    id: crypto.randomUUID(),
-    savedCents: 0,
-    createdAt: Date.now(),
-  };
-  if (
-    !goal.name.trim() ||
-    goal.name.length > 60 ||
-    !Number.isSafeInteger(goal.targetCents) ||
-    goal.targetCents <= 0 ||
-    (goal.dueDate !== null && !isValidIsoDate(goal.dueDate))
-  ) {
-    return Promise.resolve({
-      ok: false,
-      error: "Revisa el nombre, el importe y la fecha de la meta.",
-    });
-  }
-  return saveFinancialSettings({ goals: [...(state.data.goals ?? []), goal] });
-}
-
-export function contributeToGoal(id: string, cents: number): Promise<Result<null>> {
-  if (!Number.isSafeInteger(cents) || cents <= 0)
-    return Promise.resolve({ ok: false, error: "Introduce un importe válido." });
-  const now = Date.now();
-  const goals = (state.data.goals ?? []).map((goal) =>
-    goal.id === id
-      ? {
-          ...goal,
-          savedCents: goal.savedCents + cents,
-          contributions: [
-            ...(goal.contributions ?? []),
-            {
-              id: crypto.randomUUID(),
-              amountCents: cents,
-              date: getTodayIso(),
-              createdAt: now,
-            },
-          ],
-        }
-      : goal,
-  );
-  if (!goals.some((goal) => goal.id === id))
-    return Promise.resolve({ ok: false, error: "No encontramos esa meta." });
-  return saveFinancialSettings({ goals });
-}
-
-export function deleteSavingsGoal(id: string): Promise<Result<null>> {
-  return saveFinancialSettings({
-    goals: (state.data.goals ?? []).filter((goal) => goal.id !== id),
-  });
 }
 
 export function addRecurringExpense(
