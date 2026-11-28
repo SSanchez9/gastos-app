@@ -23,6 +23,8 @@ import {
 import { mountBudget, renderBudget } from "./features/budget/budget.screen";
 import { mountGoals, renderGoals } from "./features/goals/goals.screen";
 import { mountWallets, renderWallets } from "./features/wallets/wallets.screen";
+import { registerDueRecurringExpenses } from "./features/recurring/recurring.actions";
+import { mountRecurring, renderRecurring } from "./features/recurring/recurring.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
@@ -86,6 +88,7 @@ function render(appState: AppState): void {
   renderBudget(appState);
   renderGoals(appState);
   renderWallets(appState);
+  renderRecurring(appState);
   renderChart(appState);
   renderSavings(appState);
   syncScreenNavigation();
@@ -453,149 +456,11 @@ document.getElementById("income-entry-list")?.addEventListener("click", (event) 
   }
 });
 
-const recurringCategory = document.getElementById("recurring-category");
-
-const recurringAddToggle = document.getElementById("recurring-add-toggle");
-const recurringForm = form("recurring-form");
-if (recurringAddToggle instanceof HTMLButtonElement && recurringForm) {
-  recurringAddToggle.addEventListener("click", () => {
-    const opening = recurringForm.hidden;
-    recurringForm.hidden = !opening;
-    recurringAddToggle.setAttribute("aria-expanded", String(opening));
-    if (opening) input("recurring-name")?.focus();
-  });
-}
+mountRecurring();
 
 mountBudget();
 
 mountGoals();
-
-recurringForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearPlannerError("recurring-error");
-  const name = input("recurring-name")?.value.trim() ?? "";
-  const cents = eurosToCents(input("recurring-amount")?.value ?? "");
-  const dayOfMonth = Number(input("recurring-day")?.value);
-  const categoryValue =
-    recurringCategory instanceof HTMLSelectElement ? recurringCategory.value : "";
-  if (
-    !name ||
-    cents === null ||
-    !Number.isInteger(dayOfMonth) ||
-    dayOfMonth < 1 ||
-    dayOfMonth > 28 ||
-    !isCategoryKey(categoryValue)
-  ) {
-    showPlannerError(
-      "recurring-error",
-      "Revisa el nombre, el importe, la categoría y el día (1–28).",
-    );
-    return;
-  }
-  const result = state.addRecurringExpense({
-    name,
-    amountCents: cents,
-    category: categoryValue,
-    dayOfMonth,
-  });
-  void result.then((saved) => {
-    if (!saved.ok) showPlannerError("recurring-error", saved.error);
-    else {
-      recurringForm.reset();
-      recurringForm.hidden = true;
-      recurringAddToggle?.setAttribute("aria-expanded", "false");
-    }
-  });
-});
-
-document.getElementById("recurring-list")?.addEventListener("click", async (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLButtonElement>("button[data-action]");
-  const id = button?.dataset["id"];
-  if (!button || !id) return;
-  const action = button.dataset["action"];
-  if (action === "recurring-edit") {
-    const card = button.closest<HTMLElement>(".recurring-card");
-    const view = card?.querySelector<HTMLElement>(".recurring-card__view");
-    const editForm = card?.querySelector<HTMLElement>(".recurring-edit-form");
-    const name = editForm?.querySelector<HTMLInputElement>(
-      '[data-recurring-field="name"]',
-    );
-    if (!view || !editForm) return;
-    view.hidden = true;
-    editForm.hidden = false;
-    card?.querySelector(".recurring-menu[open]")?.removeAttribute("open");
-    name?.focus();
-    return;
-  }
-  if (action === "recurring-cancel") {
-    const card = button.closest<HTMLElement>(".recurring-card");
-    const view = card?.querySelector<HTMLElement>(".recurring-card__view");
-    const editForm = card?.querySelector<HTMLElement>(".recurring-edit-form");
-    if (view && editForm) {
-      editForm.hidden = true;
-      view.hidden = false;
-      card?.querySelector<HTMLButtonElement>('[data-action="recurring-edit"]')?.focus();
-    }
-    return;
-  }
-  if (action === "recurring-save") {
-    const card = button.closest<HTMLElement>(".recurring-card");
-    const editForm = card?.querySelector<HTMLElement>(".recurring-edit-form");
-    const name = editForm?.querySelector<HTMLInputElement>(
-      '[data-recurring-field="name"]',
-    );
-    const amount = editForm?.querySelector<HTMLInputElement>(
-      '[data-recurring-field="amount"]',
-    );
-    const day = editForm?.querySelector<HTMLInputElement>('[data-recurring-field="day"]');
-    const category = editForm?.querySelector<HTMLSelectElement>(
-      '[data-recurring-field="category"]',
-    );
-    const error = editForm?.querySelector<HTMLParagraphElement>("[data-recurring-error]");
-    if (!editForm || !name || !amount || !day || !category || !error) return;
-    const amountCents = eurosToCents(amount.value);
-    const dayOfMonth = Number(day.value);
-    if (
-      !name.value.trim() ||
-      amountCents === null ||
-      !Number.isInteger(dayOfMonth) ||
-      dayOfMonth < 1 ||
-      dayOfMonth > 28 ||
-      !isCategoryKey(category.value)
-    ) {
-      error.textContent = "Revisa el título, el importe, la categoría y el día (1–28).";
-      error.hidden = false;
-      return;
-    }
-    error.hidden = true;
-    const result = await state.updateRecurringExpense(id, {
-      name: name.value,
-      amountCents,
-      category: category.value,
-      dayOfMonth,
-    });
-    if (!result.ok) {
-      error.textContent = result.error;
-      error.hidden = false;
-    }
-    return;
-  }
-  const operation =
-    action === "recurring-run"
-      ? state.registerRecurringExpense(id)
-      : action === "recurring-toggle"
-        ? state.updateRecurringExpense(id, {
-            active: button.dataset["active"] === "true",
-          })
-        : action === "recurring-delete"
-          ? state.deleteRecurringExpense(id)
-          : null;
-  if (operation)
-    void operation.then((result) => {
-      if (!result.ok) window.alert(result.error);
-    });
-});
 
 mountWallets();
 
@@ -805,7 +670,7 @@ state.subscribe((appState) => {
     trigger !== automaticRecurringTrigger
   ) {
     automaticRecurringTrigger = trigger;
-    state.registerDueRecurringExpenses();
+    registerDueRecurringExpenses();
   }
 });
 render(state.getState());
