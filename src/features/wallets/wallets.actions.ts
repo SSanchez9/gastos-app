@@ -1,4 +1,4 @@
-import { getState, saveFinancialSettings } from "../../core/state";
+import { getState, saveFinancialSettings } from "../../core/store";
 import type { Result, Wallet, WalletKind, WalletTransfer } from "../../core/types";
 import { isValidIsoDate } from "../../shared/format";
 import { getWalletBalance } from "./wallets";

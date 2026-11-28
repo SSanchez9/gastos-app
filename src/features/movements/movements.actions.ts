@@ -1,5 +1,5 @@
 import { MISSING_CATEGORY_ERROR, isAvailableCategory } from "../../core/categories";
-import { getState, requireWritable } from "../../core/state";
+import { getState, requireWritable } from "../../core/store";
 import type { Expense, NewExpense, Result } from "../../core/types";
 import { validateExpenseInput } from "../../core/validate";
 import * as repository from "../../firebase/repository";

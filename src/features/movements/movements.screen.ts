@@ -1,4 +1,4 @@
-import { getState } from "../../core/state";
+import { getState } from "../../core/store";
 import type { AppState, Expense } from "../../core/types";
 import { expensesOfMonth, filterExpenses, sumCents } from "../../shared/calc";
 import { formatDate, formatMoney } from "../../shared/format";
@@ -25,7 +25,7 @@ export function renderMovements(state: AppState): void {
   renderExpenseList(state);
 }
 
-/** Lápiz y papelera de un movimiento; main.ts los atiende por data-action. */
+/** Lápiz y papelera de un movimiento; mountMovements los atiende por data-action. */
 function createExpenseActions(expense: Expense): HTMLSpanElement {
   const actions = el("span", "row__actions");
   for (const [action, verb, icon] of [

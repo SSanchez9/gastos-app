@@ -1,7 +1,7 @@
 // Diálogo «Añadir movimiento»: entrada rápida, formulario completo y edición.
 import { getCategories, guessCategoryFromText } from "../../core/categories";
 import { isCategoryKey } from "../../core/config";
-import { getState, setCategoryFilter, setSelectedMonth } from "../../core/state";
+import { getState, setCategoryFilter, setSelectedMonth } from "../../core/store";
 import type { CategoryKey, Expense, IsoDate, NewExpense, Result } from "../../core/types";
 import {
   centsToInputString,
@@ -41,7 +41,7 @@ function clearFormError(): void {
   dom.formError.hidden = true;
 }
 
-/** Lee el formulario. La validación completa la repite state.ts. */
+/** Lee el formulario. La validación completa la repiten las acciones. */
 function readExpenseForm(): Result<NewExpense> {
   const amountCents = eurosToCents(dom.amount.value);
   if (amountCents === null) {

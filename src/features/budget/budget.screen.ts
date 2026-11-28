@@ -7,7 +7,7 @@ import {
   formatPercent,
   getTodayIso,
 } from "../../shared/format";
-import { getState } from "../../core/state";
+import { getState } from "../../core/store";
 import { clearPlannerError, form, input, showPlannerError } from "../../shared/forms";
 import { clearMonthlyBudget, setMonthlyBudget } from "./budget.actions";
 

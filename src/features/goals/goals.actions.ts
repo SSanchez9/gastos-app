@@ -1,4 +1,4 @@
-import { getState, saveFinancialSettings } from "../../core/state";
+import { getState, saveFinancialSettings } from "../../core/store";
 import type { Result, SavingsGoal } from "../../core/types";
 import { getTodayIso, isValidIsoDate } from "../../shared/format";
 

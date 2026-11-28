@@ -1,4 +1,4 @@
-import { getState, requireWritable } from "../../core/state";
+import { getState, requireWritable } from "../../core/store";
 import type { AppData, Result } from "../../core/types";
 import * as repository from "../../firebase/repository";
 

@@ -3,40 +3,13 @@ import "./styles/layout.css";
 import "./styles/components.css";
 import "./styles/screens.css";
 import { registerSW } from "virtual:pwa-register";
-import { initAuthUi } from "./shared/auth-ui";
-import { mountBackup } from "./features/backup/backup.screen";
-import { renderAnalysis } from "./features/analysis/analysis.screen";
 import { isCategoryFilter } from "./core/config";
-import {
-  parseExpenseLink,
-  stripExpenseLinkParams,
-} from "./features/movements/expense-link";
-import { getTodayIso, shiftMonth } from "./shared/format";
-import { mountBudget, renderBudget } from "./features/budget/budget.screen";
-import { mountGoals, renderGoals } from "./features/goals/goals.screen";
-import { mountWallets, renderWallets } from "./features/wallets/wallets.screen";
-import { registerDueRecurringExpenses } from "./features/recurring/recurring.actions";
-import { mountRecurring, renderRecurring } from "./features/recurring/recurring.screen";
-import {
-  mountCategories,
-  renderCategories,
-} from "./features/categories/categories.screen";
-import { mountIncome, renderIncome } from "./features/income/income.screen";
-import {
-  cancelEditingIfAny,
-  closeExpenseDialog,
-  mountExpenseDialog,
-  openExpenseFromLink,
-  openNewExpense,
-} from "./features/movements/expense-dialog";
-import { mountMovements, renderMovements } from "./features/movements/movements.screen";
-import { mountInstallCard, mountTheme, renderMore } from "./features/more/more.screen";
-import { renderHome } from "./features/home/home.screen";
-import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
-import * as state from "./core/state";
-import { initSyncUi } from "./shared/sync-ui";
+import * as store from "./core/store";
 import type { AppState } from "./core/types";
+import { initAuthUi } from "./shared/auth-ui";
+import { getTodayIso, shiftMonth } from "./shared/format";
+import { initSyncUi } from "./shared/sync-ui";
 import {
   dom,
   initCategorySelects,
@@ -44,16 +17,43 @@ import {
   setAmountsHidden,
   showToast,
 } from "./shared/ui";
+import { renderAnalysis } from "./features/analysis/analysis.screen";
+import { mountBackup } from "./features/backup/backup.screen";
+import { mountBudget, renderBudget } from "./features/budget/budget.screen";
+import {
+  mountCategories,
+  renderCategories,
+} from "./features/categories/categories.screen";
+import { mountGoals, renderGoals } from "./features/goals/goals.screen";
+import { renderHome } from "./features/home/home.screen";
+import { mountIncome, renderIncome } from "./features/income/income.screen";
+import { mountInstallCard, mountTheme, renderMore } from "./features/more/more.screen";
+import {
+  cancelEditingIfAny,
+  closeExpenseDialog,
+  mountExpenseDialog,
+  openExpenseFromLink,
+  openNewExpense,
+} from "./features/movements/expense-dialog";
+import {
+  parseExpenseLink,
+  stripExpenseLinkParams,
+} from "./features/movements/expense-link";
+import { mountMovements, renderMovements } from "./features/movements/movements.screen";
+import { registerDueRecurringExpenses } from "./features/recurring/recurring.actions";
+import { mountRecurring, renderRecurring } from "./features/recurring/recurring.screen";
+import { mountSavings, renderSavings } from "./features/savings/savings.screen";
+import { mountWallets, renderWallets } from "./features/wallets/wallets.screen";
 
 declare global {
   interface Window {
-    gastos?: typeof state;
+    gastos?: typeof store;
   }
 }
 
 // Solo en desarrollo: permite probar el estado desde la consola del navegador.
 if (import.meta.env.DEV) {
-  window.gastos = state;
+  window.gastos = store;
 }
 
 mountTheme();
@@ -134,33 +134,22 @@ dom.eyeToggle.addEventListener("click", () => {
   setAmountsHidden(dom.eyeToggle.getAttribute("aria-pressed") !== "true");
 });
 
-// ---------- Movimientos y diálogo de añadir ----------
+// ---------- Funcionalidades: cada una conecta sus propios eventos ----------
 
 mountExpenseDialog();
 mountMovements();
-
 mountIncome();
-
 mountRecurring();
-
 mountBudget();
-
 mountGoals();
-
 mountWallets();
-
-// ---------- Ahorro ----------
-
 mountSavings();
-
-// ---------- Categorías ----------
-
 mountCategories();
 
 // ---------- Mes y filtro ----------
 
 dom.monthSelect.addEventListener("change", () => {
-  if (!state.setSelectedMonth(dom.monthSelect.value)) render(state.getState());
+  if (!store.setSelectedMonth(dom.monthSelect.value)) render(store.getState());
 });
 
 for (const [id, delta] of [
@@ -168,8 +157,8 @@ for (const [id, delta] of [
   ["month-next", 1],
 ] as const) {
   document.getElementById(id)?.addEventListener("click", () => {
-    const next = shiftMonth(state.getState().ui.selectedMonth, delta);
-    if (!state.setSelectedMonth(next)) render(state.getState());
+    const next = shiftMonth(store.getState().ui.selectedMonth, delta);
+    if (!store.setSelectedMonth(next)) render(store.getState());
   });
 }
 
@@ -203,8 +192,8 @@ document.addEventListener("keydown", (event) => {
 
 dom.filterCategory.addEventListener("change", () => {
   const value = dom.filterCategory.value;
-  if (!isCategoryFilter(value) || !state.setCategoryFilter(value)) {
-    render(state.getState());
+  if (!isCategoryFilter(value) || !store.setCategoryFilter(value)) {
+    render(store.getState());
   }
 });
 
@@ -224,7 +213,7 @@ if (searchWithoutLink !== window.location.search) {
 initCategorySelects();
 dom.date.value = getTodayIso();
 let automaticRecurringTrigger = "";
-state.subscribe((appState) => {
+store.subscribe((appState) => {
   render(appState);
   if (pendingExpenseLink !== null && appState.sync.status === "ready") {
     const link = pendingExpenseLink;
@@ -242,7 +231,7 @@ state.subscribe((appState) => {
     registerDueRecurringExpenses();
   }
 });
-render(state.getState());
+render(store.getState());
 
 mountBackup({
   onDataReplaced: () => {
@@ -255,9 +244,9 @@ initSyncUi();
 // Al iniciar sesión se empieza a escuchar la nube; al cerrarla, se borra de memoria.
 subscribeSession((session) => {
   if (session.status === "signed-in" && session.user !== null) {
-    state.startSync(session.user.uid);
+    store.startSync(session.user.uid);
   } else {
-    state.stopSync();
+    store.stopSync();
     cancelEditingIfAny();
   }
 });

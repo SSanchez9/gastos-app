@@ -11,7 +11,7 @@ import {
   summarizeData,
 } from "./io";
 import type { DataSummary, MergeReport } from "./io";
-import { getState, setSelectedMonth } from "../../core/state";
+import { getState, setSelectedMonth } from "../../core/store";
 import { replaceAllData } from "./backup.actions";
 import { clearLegacyData, loadLegacyData } from "../../core/storage";
 import type { AppData } from "../../core/types";

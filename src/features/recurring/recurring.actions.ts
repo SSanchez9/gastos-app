@@ -1,6 +1,6 @@
 import { MISSING_CATEGORY_ERROR, isAvailableCategory } from "../../core/categories";
 import { isCategoryKey } from "../../core/config";
-import { getState, requireWritable, saveFinancialSettings } from "../../core/state";
+import { getState, requireWritable, saveFinancialSettings } from "../../core/store";
 import type { Expense, RecurringExpense, Result } from "../../core/types";
 import * as repository from "../../firebase/repository";
 import { getMonthKey, getTodayIso } from "../../shared/format";

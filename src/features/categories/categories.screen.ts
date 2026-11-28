@@ -1,6 +1,6 @@
 import { getCategories } from "../../core/categories";
 import { isCategoryKey } from "../../core/config";
-import { getState } from "../../core/state";
+import { getState } from "../../core/store";
 import type { AppState, CategoryKey, UserCategory } from "../../core/types";
 import { clearPlannerError, form, input, showPlannerError } from "../../shared/forms";
 import {

@@ -1,4 +1,4 @@
-import { getState } from "../../core/state";
+import { getState } from "../../core/store";
 import type { AppState, IsoDate } from "../../core/types";
 import { getSavingsSummary } from "../../shared/calc";
 import {

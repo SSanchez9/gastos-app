@@ -1,4 +1,4 @@
-import * as state from "../core/state";
+import * as state from "../core/store";
 import { describeSync } from "./sync-status";
 import type { AppState } from "../core/types";
 import { getElement } from "./ui";

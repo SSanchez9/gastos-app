@@ -10,7 +10,7 @@ import {
   requireWritable,
   saveFinancialSettings,
   setCategoryFilter,
-} from "../../core/state";
+} from "../../core/store";
 import type { CategoryKey, Result } from "../../core/types";
 import * as repository from "../../firebase/repository";
 

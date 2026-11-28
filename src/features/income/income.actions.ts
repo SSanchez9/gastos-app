@@ -1,4 +1,4 @@
-import { getState, requireWritable, saveFinancialSettings } from "../../core/state";
+import { getState, requireWritable, saveFinancialSettings } from "../../core/store";
 import type { IncomeEntry, MonthKey, Result } from "../../core/types";
 import { validateAmount } from "../../core/validate";
 import * as repository from "../../firebase/repository";

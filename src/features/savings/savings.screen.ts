@@ -19,7 +19,7 @@ import type {
   SavingsGoal,
 } from "../../core/types";
 import { createIcon, el, getElement, showToast } from "../../shared/ui";
-import { getState } from "../../core/state";
+import { getState } from "../../core/store";
 import { clearPlannerError, form, input, showPlannerError } from "../../shared/forms";
 import {
   addSavingsAdjustment,

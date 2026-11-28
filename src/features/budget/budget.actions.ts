@@ -1,4 +1,4 @@
-import { getState, saveFinancialSettings } from "../../core/state";
+import { getState, saveFinancialSettings } from "../../core/store";
 import type { MonthKey, Result } from "../../core/types";
 import { isValidMonthKey } from "../../shared/format";
 
