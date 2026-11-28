@@ -1,4 +1,3 @@
-import { getSavingsSummary } from "./calc";
 import { findCategory, getCategories } from "../core/categories";
 import { isBuiltInCategoryKey } from "../core/config";
 import {
@@ -367,54 +366,7 @@ export function createDayHeading(date: IsoDate, tag: "h2" | "h3"): HTMLElement {
   return el(tag, "day__title", formatDayHeading(date, getTodayIso()));
 }
 
-// ---------- Más: estado de cada sección ----------
-
-function renderMoreStates(state: AppState): void {
-  const month = state.ui.selectedMonth;
-  const setText = (id: string, text: string): void => {
-    const target = document.getElementById(id);
-    if (target) target.textContent = text;
-  };
-  const savings = getSavingsSummary(state.data, month);
-  setText(
-    "more-income-state",
-    savings.incomeCents === null
-      ? `Sin ingresos en ${monthName(month)}`
-      : `${formatMoney(savings.incomeCents)} en ${monthName(month)}`,
-  );
-  const active = (state.data.recurring ?? []).filter((item) => item.active);
-  setText(
-    "more-recurring-state",
-    active.length === 0
-      ? "Ninguno activo"
-      : `${active.length} ${active.length === 1 ? "activo" : "activos"}, ${formatMoney(
-          active.reduce((total, item) => total + item.amountCents, 0),
-        )} al mes`,
-  );
-  const wallets = state.data.wallets ?? [];
-  setText(
-    "more-wallets-state",
-    wallets.length === 0
-      ? "Ninguna todavía"
-      : `${wallets.length} ${wallets.length === 1 ? "cartera" : "carteras"}`,
-  );
-  const goals = state.data.goals ?? [];
-  setText(
-    "more-goals-state",
-    goals.length === 0
-      ? "Aún no tienes metas"
-      : `${goals.length} ${goals.length === 1 ? "meta" : "metas"}`,
-  );
-  const budget = state.data.budgets?.[month] ?? null;
-  setText(
-    "more-budget-state",
-    budget === null
-      ? `Sin límite en ${monthName(month)}`
-      : `Límite de ${formatMoney(budget)}`,
-  );
-}
-
-// ---------- Presupuesto, metas, gastos fijos y carteras ----------
+// ---------- Etiqueta de estado (metas y gastos fijos) ----------
 
 export function createStatusPill(
   kind: "ok" | "paused" | "pending" | "soon",
@@ -436,5 +388,4 @@ export function renderApp(state: AppState): void {
   dom.monthSelect.value = state.ui.selectedMonth;
   dom.filterCategory.value = state.ui.categoryFilter;
   syncFilterChips();
-  renderMoreStates(state);
 }

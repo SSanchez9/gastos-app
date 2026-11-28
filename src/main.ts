@@ -30,6 +30,7 @@ import {
   openNewExpense,
 } from "./features/movements/expense-dialog";
 import { mountMovements, renderMovements } from "./features/movements/movements.screen";
+import { mountInstallCard, mountTheme, renderMore } from "./features/more/more.screen";
 import { renderHome } from "./features/home/home.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
@@ -55,33 +56,12 @@ if (import.meta.env.DEV) {
   window.gastos = state;
 }
 
-const themeToggle = document.getElementById("theme-toggle");
-function applyTheme(theme: "light" | "dark", persist: boolean): void {
-  document.documentElement.dataset.theme = theme;
-  if (themeToggle instanceof HTMLButtonElement) {
-    themeToggle.textContent = theme === "dark" ? "Modo oscuro" : "Modo claro";
-    themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
-    themeToggle.setAttribute("aria-label", "Cambiar tema claro u oscuro");
-  }
-  if (persist) {
-    try {
-      localStorage.setItem("boti-theme", theme);
-    } catch {
-      // El tema se mantiene en esta sesión aunque el almacenamiento esté bloqueado.
-    }
-  }
-}
-
-const initialTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-applyTheme(initialTheme, false);
-themeToggle?.addEventListener("click", () => {
-  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(nextTheme, true);
-});
+mountTheme();
 
 /** Sincroniza toda la pantalla con el estado. */
 function render(appState: AppState): void {
   renderApp(appState);
+  renderMore(appState);
   renderHome(appState);
   renderIncome(appState);
   renderMovements(appState);
@@ -313,49 +293,4 @@ document.getElementById("update-dismiss")?.addEventListener("click", () => {
   if (updateBar) updateBar.hidden = true;
 });
 
-/** Evento de instalación de Chrome y Android (no está en los tipos del DOM). */
-interface BeforeInstallPromptEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
-
-const installCard = document.getElementById("install-card");
-const installButton = document.getElementById("install-app");
-const installHint = document.getElementById("install-hint");
-const isStandalone = (): boolean =>
-  window.matchMedia("(display-mode: standalone)").matches ||
-  ("standalone" in navigator && navigator.standalone === true);
-const isIos =
-  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-let installPrompt: BeforeInstallPromptEvent | null = null;
-
-// Safari en iPhone no tiene aviso de instalación: se explica cómo hacerlo a mano.
-if (installCard && installHint && isIos && !isStandalone()) {
-  installHint.textContent =
-    "En Safari, pulsa Compartir y después «Añadir a pantalla de inicio».";
-  installCard.hidden = false;
-}
-window.addEventListener("beforeinstallprompt", (event) => {
-  event.preventDefault();
-  installPrompt = event as BeforeInstallPromptEvent;
-  if (installCard && installButton && !isStandalone()) {
-    installCard.hidden = false;
-    installButton.hidden = false;
-  }
-});
-installButton?.addEventListener("click", () => {
-  const prompt = installPrompt;
-  if (!prompt) return;
-  installPrompt = null;
-  void prompt.prompt().then(() =>
-    prompt.userChoice.then(({ outcome }) => {
-      if (outcome === "accepted" && installCard) installCard.hidden = true;
-    }),
-  );
-});
-window.addEventListener("appinstalled", () => {
-  installPrompt = null;
-  if (installCard) installCard.hidden = true;
-  showToast("Tarro se ha instalado.");
-});
+mountInstallCard();
