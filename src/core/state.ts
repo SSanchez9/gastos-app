@@ -428,24 +428,6 @@ export async function saveFinancialSettings(
   return saved;
 }
 
-export function setMonthlyBudget(month: MonthKey, cents: number): Promise<Result<null>> {
-  if (!isValidMonthKey(month) || !Number.isSafeInteger(cents) || cents <= 0) {
-    return Promise.resolve({
-      ok: false,
-      error: "Introduce un presupuesto mensual válido.",
-    });
-  }
-  return saveFinancialSettings({
-    budgets: { ...(state.data.budgets ?? {}), [month]: cents },
-  });
-}
-
-export function clearMonthlyBudget(month: MonthKey): Promise<Result<null>> {
-  const budgets = { ...(state.data.budgets ?? {}) };
-  delete budgets[month];
-  return saveFinancialSettings({ budgets });
-}
-
 export function addSavingsGoal(
   input: Omit<SavingsGoal, "id" | "savedCents" | "createdAt">,
 ): Promise<Result<null>> {

@@ -20,6 +20,7 @@ import {
   getTodayIso,
   shiftMonth,
 } from "./shared/format";
+import { mountBudget, renderBudget } from "./features/budget/budget.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
@@ -80,6 +81,7 @@ themeToggle?.addEventListener("click", () => {
 /** Sincroniza toda la pantalla con el estado. */
 function render(appState: AppState): void {
   renderApp(appState);
+  renderBudget(appState);
   renderChart(appState);
   renderSavings(appState);
   syncScreenNavigation();
@@ -460,21 +462,7 @@ if (recurringAddToggle instanceof HTMLButtonElement && recurringForm) {
   });
 }
 
-form("budget-form")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearPlannerError("budget-error");
-  const cents = eurosToCents(input("budget-amount")?.value ?? "");
-  if (cents === null) {
-    showPlannerError("budget-error", "Introduce un límite válido, por ejemplo 1.200,00.");
-    return;
-  }
-  void state.setMonthlyBudget(state.getState().ui.selectedMonth, cents).then((result) => {
-    if (!result.ok) showPlannerError("budget-error", result.error);
-  });
-});
-document.getElementById("budget-clear")?.addEventListener("click", () => {
-  void state.clearMonthlyBudget(state.getState().ui.selectedMonth);
-});
+mountBudget();
 
 form("goal-form")?.addEventListener("submit", (event) => {
   event.preventDefault();
