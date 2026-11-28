@@ -22,12 +22,13 @@ import {
 } from "./shared/format";
 import { mountBudget, renderBudget } from "./features/budget/budget.screen";
 import { mountGoals, renderGoals } from "./features/goals/goals.screen";
+import { mountWallets, renderWallets } from "./features/wallets/wallets.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
 import { clearPlannerError, form, input, showPlannerError } from "./shared/forms";
 import { initSyncUi } from "./shared/sync-ui";
-import type { AppState, CategoryKey, WalletKind } from "./core/types";
+import type { AppState, CategoryKey } from "./core/types";
 import {
   dom,
   fillForm,
@@ -84,6 +85,7 @@ function render(appState: AppState): void {
   renderApp(appState);
   renderBudget(appState);
   renderGoals(appState);
+  renderWallets(appState);
   renderChart(appState);
   renderSavings(appState);
   syncScreenNavigation();
@@ -506,57 +508,6 @@ recurringForm?.addEventListener("submit", (event) => {
   });
 });
 
-form("wallet-form")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearPlannerError("wallet-error");
-  const name = input("wallet-name")?.value.trim() ?? "";
-  const openingCents = eurosToCents(input("wallet-opening")?.value ?? "");
-  const kind = document.getElementById("wallet-kind");
-  if (!name || openingCents === null || !(kind instanceof HTMLSelectElement)) {
-    showPlannerError("wallet-error", "Introduce un nombre y saldo inicial válido.");
-    return;
-  }
-  void state
-    .createWallet({ name, openingCents, kind: kind.value as WalletKind })
-    .then((result) => {
-      if (!result.ok) showPlannerError("wallet-error", result.error);
-      else form("wallet-form")?.reset();
-    });
-});
-
-form("transfer-form")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearPlannerError("transfer-error");
-  const from = document.getElementById("transfer-from");
-  const to = document.getElementById("transfer-to");
-  const amountCents = eurosToCents(input("transfer-amount")?.value ?? "");
-  if (
-    !(from instanceof HTMLSelectElement) ||
-    !(to instanceof HTMLSelectElement) ||
-    !from.value ||
-    !to.value ||
-    amountCents === null
-  ) {
-    showPlannerError(
-      "transfer-error",
-      "Elige dos carteras distintas e introduce un importe válido.",
-    );
-    return;
-  }
-  void state
-    .transferBetweenWallets({
-      fromWalletId: from.value,
-      toWalletId: to.value,
-      amountCents,
-      date: getTodayIso(),
-      note: "Traspaso",
-    })
-    .then((result) => {
-      if (!result.ok) showPlannerError("transfer-error", result.error);
-      else input("transfer-amount")!.value = "";
-    });
-});
-
 document.getElementById("recurring-list")?.addEventListener("click", async (event) => {
   if (!(event.target instanceof Element)) return;
   const button = event.target.closest<HTMLButtonElement>("button[data-action]");
@@ -646,17 +597,7 @@ document.getElementById("recurring-list")?.addEventListener("click", async (even
     });
 });
 
-document.getElementById("wallets-list")?.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLButtonElement>(
-    "button[data-action='wallet-delete']",
-  );
-  const id = button?.dataset["id"];
-  if (!id || !window.confirm("¿Eliminar esta cartera?")) return;
-  void state.deleteWallet(id).then((result) => {
-    if (!result.ok) window.alert(result.error);
-  });
-});
+mountWallets();
 
 // ---------- Ahorro ----------
 

@@ -32,7 +32,6 @@ import type {
   RecurringExpense,
   Result,
   UserCategory,
-  WalletKind,
 } from "../core/types";
 
 export function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -130,14 +129,6 @@ export function getCategoryList(): readonly UserCategory[] {
 export function categoryInfo(id: CategoryKey): UserCategory {
   return findCategory(categoryList, id);
 }
-
-const WALLET_LOOK: Record<WalletKind, { icon: string; tone: Tone; label: string }> = {
-  bank: { icon: "wallet", tone: "sky", label: "Banco" },
-  cash: { icon: "wallet", tone: "mint", label: "Efectivo" },
-  card: { icon: "wallet", tone: "lilac", label: "Tarjeta" },
-  savings: { icon: "jar", tone: "mint", label: "Ahorro" },
-  investment: { icon: "chart", tone: "peach", label: "Inversión" },
-};
 
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -1339,104 +1330,6 @@ function renderPlanner(state: AppState): void {
   const recurringMonthLabel = document.getElementById("recurring-month-label");
   if (recurringMonthLabel) recurringMonthLabel.textContent = monthTitle(month);
   renderRecurringTimeline(state);
-
-  const wallets = state.data.wallets ?? [];
-  const populateWalletSelect = (select: HTMLSelectElement, emptyLabel: string): void => {
-    const previous = select.value;
-    select.replaceChildren(
-      createOption("", emptyLabel),
-      ...wallets.map((wallet) => createOption(wallet.id, wallet.name)),
-    );
-    if (wallets.some((wallet) => wallet.id === previous)) select.value = previous;
-    else if (emptyLabel === "Selecciona una cartera" && wallets[0])
-      select.value = wallets[0].id;
-  };
-  populateWalletSelect(dom.wallet, "Sin asignar");
-  for (const id of ["transfer-from", "transfer-to"]) {
-    const select = document.getElementById(id);
-    if (select instanceof HTMLSelectElement)
-      populateWalletSelect(select, "Selecciona una cartera");
-  }
-  const transferTo = document.getElementById("transfer-to");
-  if (
-    transferTo instanceof HTMLSelectElement &&
-    wallets.length > 1 &&
-    transferTo.value === wallets[0]?.id
-  )
-    transferTo.value = wallets[1]?.id ?? "";
-  const walletsList = document.getElementById("wallets-list");
-  const walletsEmpty = document.getElementById("wallets-empty");
-  if (walletsList instanceof HTMLUListElement) {
-    walletsList.replaceChildren(
-      ...wallets.map((wallet) => {
-        const look = WALLET_LOOK[wallet.kind];
-        const spentFromWallet = state.data.expenses
-          .filter((expense) => expense.walletId === wallet.id)
-          .reduce((total, expense) => total + expense.amountCents, 0);
-        const outgoing = (state.data.transfers ?? [])
-          .filter((transfer) => transfer.fromWalletId === wallet.id)
-          .reduce((total, transfer) => total + transfer.amountCents, 0);
-        const incoming = (state.data.transfers ?? [])
-          .filter((transfer) => transfer.toWalletId === wallet.id)
-          .reduce((total, transfer) => total + transfer.amountCents, 0);
-        const item = el("li", "tile");
-        const top = el("div", "tile__top");
-        const remove = el("button", "icon-btn icon-btn--danger");
-        remove.type = "button";
-        remove.setAttribute("aria-label", `Eliminar la cartera ${wallet.name}`);
-        remove.append(createIcon("trash", "icon icon--sm"));
-        remove.dataset["action"] = "wallet-delete";
-        remove.dataset["id"] = wallet.id;
-        top.append(createBlob(look.icon, look.tone), remove);
-        item.append(
-          top,
-          el("h2", "tile__title", wallet.name),
-          createMoney(
-            wallet.openingCents - spentFromWallet - outgoing + incoming,
-            "tile__value",
-          ),
-          el(
-            "p",
-            "tile__text",
-            `${look.label}. Saldo inicial ${formatMoney(wallet.openingCents)}`,
-          ),
-        );
-        return item;
-      }),
-    );
-  }
-  if (walletsEmpty) walletsEmpty.hidden = wallets.length > 0;
-
-  const transfersSection = document.getElementById("transfers-section");
-  const transfersList = document.getElementById("transfers-list");
-  if (transfersSection && transfersList instanceof HTMLUListElement) {
-    const transfers = [...(state.data.transfers ?? [])].sort(
-      (a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt,
-    );
-    const walletName = (id: string): string =>
-      wallets.find((wallet) => wallet.id === id)?.name ?? "Cartera eliminada";
-    transfersList.replaceChildren(
-      ...transfers.map((transfer) => {
-        const row = el("li", "row");
-        const text = el("span", "row__text");
-        text.append(
-          el(
-            "span",
-            "row__title",
-            `De ${walletName(transfer.fromWalletId)} a ${walletName(transfer.toWalletId)}`,
-          ),
-          el("span", "row__meta", formatDate(transfer.date)),
-        );
-        row.append(
-          createBlob("swap", "lilac"),
-          text,
-          createMoney(transfer.amountCents, "row__amount"),
-        );
-        return row;
-      }),
-    );
-    transfersSection.hidden = transfers.length === 0;
-  }
 }
 
 function renderRecurringTimeline(state: AppState): void {

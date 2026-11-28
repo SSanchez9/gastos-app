@@ -28,9 +28,6 @@ import type {
   NewExpense,
   Result,
   RecurringExpense,
-  Wallet,
-  WalletKind,
-  WalletTransfer,
   SyncState,
   IncomeEntry,
 } from "./types";
@@ -537,94 +534,6 @@ export async function deleteCategory(
   if (state.ui.categoryFilter === id)
     publish({ ...state, ui: { ...state.ui, categoryFilter: "all" } });
   return { ok: true, value: { movedExpenses: expenseIds.length, movedRecurring } };
-}
-
-export function createWallet(input: {
-  name: string;
-  kind: WalletKind;
-  openingCents: number;
-}): Promise<Result<null>> {
-  const name = input.name.trim();
-  if (
-    !name ||
-    name.length > 60 ||
-    !Number.isSafeInteger(input.openingCents) ||
-    input.openingCents < 0
-  )
-    return Promise.resolve({
-      ok: false,
-      error: "Revisa el nombre y el saldo inicial de la cartera.",
-    });
-  const wallet: Wallet = {
-    id: crypto.randomUUID(),
-    ...input,
-    name,
-    createdAt: Date.now(),
-  };
-  return saveFinancialSettings({ wallets: [...(state.data.wallets ?? []), wallet] });
-}
-
-export function getWalletBalance(walletId: string): number {
-  const wallet = (state.data.wallets ?? []).find((item) => item.id === walletId);
-  if (!wallet) return 0;
-  const spent = state.data.expenses
-    .filter((item) => item.walletId === walletId)
-    .reduce((sum, item) => sum + item.amountCents, 0);
-  const transferredOut = (state.data.transfers ?? [])
-    .filter((item) => item.fromWalletId === walletId)
-    .reduce((sum, item) => sum + item.amountCents, 0);
-  const transferredIn = (state.data.transfers ?? [])
-    .filter((item) => item.toWalletId === walletId)
-    .reduce((sum, item) => sum + item.amountCents, 0);
-  return wallet.openingCents - spent - transferredOut + transferredIn;
-}
-
-export function deleteWallet(id: string): Promise<Result<null>> {
-  if (
-    state.data.expenses.some((item) => item.walletId === id) ||
-    (state.data.transfers ?? []).some(
-      (item) => item.fromWalletId === id || item.toWalletId === id,
-    )
-  ) {
-    return Promise.resolve({
-      ok: false,
-      error:
-        "Esta cartera tiene movimientos. Conserva su historial o elimina primero esos movimientos.",
-    });
-  }
-  return saveFinancialSettings({
-    wallets: (state.data.wallets ?? []).filter((wallet) => wallet.id !== id),
-  });
-}
-
-export function transferBetweenWallets(
-  input: Omit<WalletTransfer, "id" | "createdAt">,
-): Promise<Result<null>> {
-  if (
-    input.fromWalletId === input.toWalletId ||
-    !(state.data.wallets ?? []).some((wallet) => wallet.id === input.fromWalletId) ||
-    !(state.data.wallets ?? []).some((wallet) => wallet.id === input.toWalletId) ||
-    !Number.isSafeInteger(input.amountCents) ||
-    input.amountCents <= 0 ||
-    !isValidIsoDate(input.date)
-  )
-    return Promise.resolve({
-      ok: false,
-      error: "Revisa las carteras, la fecha y el importe del traspaso.",
-    });
-  if (getWalletBalance(input.fromWalletId) < input.amountCents)
-    return Promise.resolve({
-      ok: false,
-      error: "La cartera de origen no tiene saldo suficiente.",
-    });
-  const transfer: WalletTransfer = {
-    ...input,
-    id: crypto.randomUUID(),
-    createdAt: Date.now(),
-  };
-  return saveFinancialSettings({
-    transfers: [...(state.data.transfers ?? []), transfer],
-  });
 }
 
 export async function registerRecurringExpense(id: string): Promise<Result<null>> {
