@@ -30,6 +30,7 @@ import {
   openNewExpense,
 } from "./features/movements/expense-dialog";
 import { mountMovements, renderMovements } from "./features/movements/movements.screen";
+import { renderHome } from "./features/home/home.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
@@ -81,6 +82,7 @@ themeToggle?.addEventListener("click", () => {
 /** Sincroniza toda la pantalla con el estado. */
 function render(appState: AppState): void {
   renderApp(appState);
+  renderHome(appState);
   renderIncome(appState);
   renderMovements(appState);
   renderBudget(appState);
