@@ -51,5 +51,8 @@ export function isCategoryFilter(value: unknown): value is CategoryFilter {
   return value === "all" || isCategoryKey(value);
 }
 
+/** Longitud máxima del concepto de un ajuste de ahorro. */
+export const SAVINGS_TITLE_MAX_LENGTH = 60;
+
 /** Tamaño máximo de un archivo de copia de seguridad al importar. */
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;

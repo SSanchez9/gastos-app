@@ -1,7 +1,11 @@
 import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_NAME_MAX_LENGTH } from "./categories";
-import { DATA_VERSION, NOTE_MAX_LENGTH, isCategoryKey } from "./config";
+import {
+  DATA_VERSION,
+  NOTE_MAX_LENGTH,
+  SAVINGS_TITLE_MAX_LENGTH,
+  isCategoryKey,
+} from "./config";
 import { isValidIsoDate, isValidMonthKey } from "../shared/format";
-import { SAVINGS_TITLE_MAX_LENGTH } from "../savings";
 import type {
   AppData,
   Expense,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getOpenSavingsMonth, getSavingsOverview } from "../src/savings";
+import { getOpenSavingsMonth, getSavingsOverview } from "../src/features/savings/savings";
 import type { AppData, Expense, SavingsAdjustment } from "../src/core/types";
 
 function expense(id: string, amountCents: number, date: string): Expense {

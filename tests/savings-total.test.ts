@@ -4,7 +4,7 @@ import {
   checkSavingsAdjustment,
   checkSavingsBase,
   getSavingsOverview,
-} from "../src/savings";
+} from "../src/features/savings/savings";
 import type { AppData, Expense, SavingsAdjustment } from "../src/core/types";
 import { parseAppData } from "../src/core/validate";
 

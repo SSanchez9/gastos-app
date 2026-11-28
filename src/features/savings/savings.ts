@@ -1,5 +1,6 @@
-import { getSavingsSummary } from "./shared/calc";
-import { isValidIsoDate, isValidMonthKey, shiftMonth } from "./shared/format";
+import { SAVINGS_TITLE_MAX_LENGTH } from "../../core/config";
+import { getSavingsSummary } from "../../shared/calc";
+import { isValidIsoDate, isValidMonthKey, shiftMonth } from "../../shared/format";
 import type {
   AppData,
   IsoDate,
@@ -7,9 +8,7 @@ import type {
   Result,
   SavingsAdjustment,
   SavingsSettings,
-} from "./core/types";
-
-export const SAVINGS_TITLE_MAX_LENGTH = 60;
+} from "../../core/types";
 
 /** Datos que escribe la persona al añadir o editar un ajuste. */
 export interface SavingsAdjustmentInput {
