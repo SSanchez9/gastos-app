@@ -1,7 +1,9 @@
 import {
   FALLBACK_CATEGORY,
+  MISSING_CATEGORY_ERROR,
   createCategory,
   getCategories,
+  isAvailableCategory,
   planCategoryDeletion,
   renameCategory as renameInList,
 } from "./categories";
@@ -173,7 +175,7 @@ if (typeof window !== "undefined") {
 }
 
 /** Solo se escribe con sesión, datos cargados y conexión: evita pisar datos sin ver. */
-function requireWritable(): Result<string> {
+export function requireWritable(): Result<string> {
   if (currentUserId === null) {
     return { ok: false, error: "Inicia sesión para guardar cambios." };
   }
@@ -191,20 +193,13 @@ function requireWritable(): Result<string> {
 
 // ---------- Gastos ----------
 
-/** Una categoría solo se puede usar si está en la lista de la persona. */
-function isAvailableCategory(category: CategoryKey): boolean {
-  return getCategories(state.data).some((item) => item.id === category);
-}
-
-const MISSING_CATEGORY_ERROR = "Esa categoría ya no existe. Elige otra.";
-
 export async function addExpense(input: NewExpense): Promise<Result<Expense>> {
   const writable = requireWritable();
   if (!writable.ok) return writable;
 
   const checked = validateExpenseInput(input);
   if (!checked.ok) return checked;
-  if (!isAvailableCategory(checked.value.category))
+  if (!isAvailableCategory(state.data, checked.value.category))
     return { ok: false, error: MISSING_CATEGORY_ERROR };
   if (
     input.walletId &&
@@ -239,7 +234,7 @@ export async function updateExpense(
   // Se puede conservar la categoría que ya tenía; cambiarla exige una de la lista.
   if (
     checked.value.category !== existing.category &&
-    !isAvailableCategory(checked.value.category)
+    !isAvailableCategory(state.data, checked.value.category)
   )
     return { ok: false, error: MISSING_CATEGORY_ERROR };
   if (
@@ -510,7 +505,7 @@ export function deleteSavingsGoal(id: string): Promise<Result<null>> {
 export function addRecurringExpense(
   input: Omit<RecurringExpense, "id" | "active" | "lastRunMonth">,
 ): Promise<Result<null>> {
-  if (!isAvailableCategory(input.category))
+  if (!isAvailableCategory(state.data, input.category))
     return Promise.resolve({ ok: false, error: MISSING_CATEGORY_ERROR });
   const recurring: RecurringExpense = {
     ...input,
@@ -542,7 +537,7 @@ export function updateRecurringExpense(
   if (
     patch.category !== undefined &&
     patch.category !== current?.category &&
-    !isAvailableCategory(patch.category)
+    !isAvailableCategory(state.data, patch.category)
   )
     return Promise.resolve({ ok: false, error: MISSING_CATEGORY_ERROR });
   if (

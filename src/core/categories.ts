@@ -315,3 +315,10 @@ export function guessCategoryFromText(
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+export const MISSING_CATEGORY_ERROR = "Esa categoría ya no existe. Elige otra.";
+
+/** Una categoría solo se puede usar si está en la lista de la persona. */
+export function isAvailableCategory(data: AppData, category: CategoryKey): boolean {
+  return getCategories(data).some((item) => item.id === category);
+}

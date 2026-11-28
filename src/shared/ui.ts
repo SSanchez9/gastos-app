@@ -92,7 +92,7 @@ export const dom = {
 
 // ---------- Piezas visuales comunes ----------
 
-type Tone = "peach" | "mint" | "lilac" | "sky" | "neutral";
+export type Tone = "peach" | "mint" | "lilac" | "sky" | "neutral";
 
 /** Fondo del icono de las categorías de siempre (se mantiene el de antes). */
 const BUILT_IN_TONE: Record<BuiltInCategoryKey, Tone> = {
@@ -120,6 +120,11 @@ const COLOR_TONE: Record<CategoryColor, Tone> = {
 
 /** Lista de categorías de la persona; se actualiza en cada renderApp. */
 let categoryList: UserCategory[] = getCategories({ expenses: [] });
+
+/** Lista de categorías de la persona tal como se pintó en el último renderApp. */
+export function getCategoryList(): readonly UserCategory[] {
+  return categoryList;
+}
 
 /** Nombre, icono y color de una categoría (también si ya no está en la lista). */
 export function categoryInfo(id: CategoryKey): UserCategory {
@@ -156,14 +161,14 @@ export function createIcon(name: string, className = "icon"): SVGSVGElement {
   return svg;
 }
 
-function createBlob(icon: string, tone: Tone): HTMLSpanElement {
+export function createBlob(icon: string, tone: Tone): HTMLSpanElement {
   const blob = el("span", `blob blob--${tone}`);
   blob.setAttribute("aria-hidden", "true");
   blob.append(createIcon(icon));
   return blob;
 }
 
-function createCategoryBlob(category: CategoryKey): HTMLSpanElement {
+export function createCategoryBlob(category: CategoryKey): HTMLSpanElement {
   const info = categoryInfo(category);
   const tone = isBuiltInCategoryKey(category)
     ? BUILT_IN_TONE[category]
@@ -171,7 +176,7 @@ function createCategoryBlob(category: CategoryKey): HTMLSpanElement {
   return createBlob(info.icon, tone);
 }
 
-function createMoney(
+export function createMoney(
   cents: number,
   className: string,
   sign: "" | "+" | "−" = "",
@@ -179,17 +184,17 @@ function createMoney(
   return el("span", `${className} privacy-amount`, `${sign}${formatMoney(cents)}`);
 }
 
-function capitalize(text: string): string {
+export function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase("es") + text.slice(1);
 }
 
 /** "2026-11" → "Noviembre 2026" */
-function monthTitle(month: string): string {
+export function monthTitle(month: string): string {
   return capitalize(formatMonth(month).replace(" de ", " "));
 }
 
 /** "2026-11" → "noviembre" */
-function monthName(month: string): string {
+export function monthName(month: string): string {
   return formatMonth(month).split(" de ")[0] ?? formatMonth(month);
 }
 
@@ -276,7 +281,7 @@ export function showExpenseSavedToast(expense: Expense, edited: boolean): void {
   );
 }
 
-function createOption(value: string, label: string): HTMLOptionElement {
+export function createOption(value: string, label: string): HTMLOptionElement {
   const option = document.createElement("option");
   option.value = value;
   option.textContent = label;
@@ -774,7 +779,9 @@ interface DayItem {
 }
 
 /** Agrupa por fecha (más reciente primero) conservando el orden de entrada. */
-function groupByDay<T extends { date: IsoDate }>(items: readonly T[]): [IsoDate, T[]][] {
+export function groupByDay<T extends { date: IsoDate }>(
+  items: readonly T[],
+): [IsoDate, T[]][] {
   const groups = new Map<IsoDate, T[]>();
   for (const item of items) {
     const group = groups.get(item.date);
@@ -784,7 +791,7 @@ function groupByDay<T extends { date: IsoDate }>(items: readonly T[]): [IsoDate,
   return [...groups.entries()];
 }
 
-function createDayHeading(date: IsoDate, tag: "h2" | "h3"): HTMLElement {
+export function createDayHeading(date: IsoDate, tag: "h2" | "h3"): HTMLElement {
   return el(tag, "day__title", formatDayHeading(date, getTodayIso()));
 }
 
@@ -1317,7 +1324,7 @@ function renderCategoriesScreen(state: AppState): void {
 
 // ---------- Presupuesto, metas, gastos fijos y carteras ----------
 
-function createStatusPill(
+export function createStatusPill(
   kind: "ok" | "paused" | "pending" | "soon",
   text: string,
 ): HTMLElement {
