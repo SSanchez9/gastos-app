@@ -443,57 +443,16 @@ function describeComparison(comparison: MonthComparison): { text: string; trend:
   };
 }
 
-// ---------- Análisis: desglose ----------
-
-function createBreakdownItem(
-  category: CategoryKey,
-  cents: number,
-  pct: number | null,
-  maxCents: number,
-): HTMLLIElement {
-  const name = el("span", "hbar__name");
-  name.append(
-    createIcon(categoryInfo(category).icon, "icon icon--sm"),
-    el("span", "", categoryInfo(category).name),
-  );
-  const value = el("span", "hbar__value");
-  value.append(
-    createMoney(cents, "hbar__amount"),
-    el("span", "hbar__pct", pct === null ? "—" : formatPercent(pct)),
-  );
-  const track = el("span", "hbar__track");
-  track.setAttribute("aria-hidden", "true");
-  const fill = el("span", "hbar__fill");
-  fill.style.setProperty("--v", `${maxCents > 0 ? (cents / maxCents) * 100 : 0}%`);
-  fill.style.setProperty("--c", categoryColor(category));
-  track.append(fill);
-  const item = el("li", "hbar");
-  item.append(name, value, track);
-  return item;
-}
-
 function renderSummary(state: AppState): void {
   const month = state.ui.selectedMonth;
   const expenses = state.data.expenses;
 
   const spentCents = sumCents(expensesOfMonth(expenses, month));
   dom.spent.textContent = formatMoney(spentCents);
-  dom.breakdownTotal.textContent = formatMoney(spentCents);
 
   const comparison = describeComparison(compareWithPreviousMonth(expenses, month));
   dom.spentCompare.textContent = comparison.text;
   dom.spentCompare.className = `hero-chip hero-chip--${comparison.trend}`;
-
-  const savings = getSavingsSummary(state.data, month);
-  const totals = categoryIncomeShares(expenses, month, savings.incomeCents);
-  const maxCents = Math.max(0, ...totals.map((item) => item.cents));
-  dom.categoryTotals.replaceChildren(
-    ...totals.map((item) =>
-      createBreakdownItem(item.category, item.cents, item.incomePct, maxCents),
-    ),
-  );
-  dom.categoryTotals.hidden = totals.length === 0;
-  dom.categoryEmpty.hidden = totals.length > 0;
 }
 
 // ---------- Movimientos y actividad: agrupados por día ----------

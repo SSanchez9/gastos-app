@@ -5,7 +5,7 @@ import "./styles/screens.css";
 import { registerSW } from "virtual:pwa-register";
 import { initAuthUi } from "./shared/auth-ui";
 import { initBackup } from "./backup";
-import { renderChart } from "./shared/charts";
+import { renderAnalysis } from "./features/analysis/analysis.screen";
 import { isCategoryFilter } from "./core/config";
 import {
   parseExpenseLink,
@@ -88,7 +88,7 @@ function render(appState: AppState): void {
   renderWallets(appState);
   renderRecurring(appState);
   renderCategories(appState);
-  renderChart(appState);
+  renderAnalysis(appState);
   renderSavings(appState);
   syncScreenNavigation();
 }
