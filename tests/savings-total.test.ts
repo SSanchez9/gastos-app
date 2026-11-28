@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeReplacement, mergeAppData } from "../src/io";
+import { describeReplacement, mergeAppData } from "../src/features/backup/io";
 import {
   checkSavingsAdjustment,
   checkSavingsBase,

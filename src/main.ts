@@ -4,7 +4,7 @@ import "./styles/components.css";
 import "./styles/screens.css";
 import { registerSW } from "virtual:pwa-register";
 import { initAuthUi } from "./shared/auth-ui";
-import { initBackup } from "./backup";
+import { mountBackup } from "./features/backup/backup.screen";
 import { renderAnalysis } from "./features/analysis/analysis.screen";
 import { isCategoryFilter } from "./core/config";
 import {
@@ -244,7 +244,7 @@ state.subscribe((appState) => {
 });
 render(state.getState());
 
-initBackup({
+mountBackup({
   onDataReplaced: () => {
     // Si estabas editando un gasto que ya no existe tras importar, se cancela la edición.
     cancelEditingIfAny();

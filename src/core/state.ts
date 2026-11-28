@@ -228,12 +228,3 @@ export function setCategoryFilter(filter: CategoryFilter): boolean {
   publish({ ...state, ui: { ...state.ui, categoryFilter: filter } });
   return true;
 }
-
-// ---------- Datos completos (importar copias de seguridad) ----------
-
-/** Deja la nube igual que `next`. El documento debe venir ya validado con parseAppData. */
-export async function replaceAllData(next: AppData): Promise<Result<null>> {
-  const writable = requireWritable();
-  if (!writable.ok) return writable;
-  return repository.replaceAppData(writable.value, state.data, next);
-}

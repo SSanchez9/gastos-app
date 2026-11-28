@@ -12,7 +12,7 @@ import {
 } from "../src/core/categories";
 import { isCategoryKey } from "../src/core/config";
 import { documentToExpense } from "../src/firebase/mappers";
-import { expensesToCsv, mergeAppData } from "../src/io";
+import { expensesToCsv, mergeAppData } from "../src/features/backup/io";
 import type { AppData, Expense, RecurringExpense, UserCategory } from "../src/core/types";
 import { parseAppData } from "../src/core/validate";
 

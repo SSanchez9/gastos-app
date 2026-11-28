@@ -7,7 +7,7 @@ import {
   parseBackupText,
   serializeAppData,
   summarizeData,
-} from "../src/io";
+} from "../src/features/backup/io";
 import type { AppData, Expense } from "../src/core/types";
 
 function makeExpense(overrides: Partial<Expense> & Pick<Expense, "id">): Expense {

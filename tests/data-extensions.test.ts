@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createLegacyIncomeMigration, getIncomeForMonth } from "../src/shared/calc";
-import { parseBackupText, serializeAppData } from "../src/io";
+import { parseBackupText, serializeAppData } from "../src/features/backup/io";
 import { parseAppData } from "../src/core/validate";
 import type { AppData } from "../src/core/types";
 

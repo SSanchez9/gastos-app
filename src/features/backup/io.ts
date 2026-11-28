@@ -1,8 +1,8 @@
-import { findCategory, getCategories } from "./core/categories";
-import { BACKUP_VERSION } from "./core/config";
-import { centsToInputString, getMonthKey } from "./shared/format";
-import type { AppData, Expense, IsoDate, MonthKey, Result } from "./core/types";
-import { parseAppData } from "./core/validate";
+import { findCategory, getCategories } from "../../core/categories";
+import { BACKUP_VERSION } from "../../core/config";
+import { centsToInputString, getMonthKey } from "../../shared/format";
+import type { AppData, Expense, IsoDate, MonthKey, Result } from "../../core/types";
+import { parseAppData } from "../../core/validate";
 
 // ---------- Archivos ----------
 

@@ -1,6 +1,6 @@
-import { getCategories } from "./core/categories";
-import { MAX_IMPORT_BYTES } from "./core/config";
-import { formatDate, getTodayIso } from "./shared/format";
+import { getCategories } from "../../core/categories";
+import { MAX_IMPORT_BYTES } from "../../core/config";
+import { formatDate, getTodayIso } from "../../shared/format";
 import {
   buildFileName,
   describeReplacement,
@@ -11,10 +11,11 @@ import {
   summarizeData,
 } from "./io";
 import type { DataSummary, MergeReport } from "./io";
-import * as state from "./core/state";
-import { clearLegacyData, loadLegacyData } from "./core/storage";
-import type { AppData } from "./core/types";
-import { getElement } from "./shared/ui";
+import { getState, setSelectedMonth } from "../../core/state";
+import { replaceAllData } from "./backup.actions";
+import { clearLegacyData, loadLegacyData } from "../../core/storage";
+import type { AppData } from "../../core/types";
+import { getElement } from "../../shared/ui";
 
 type ImportSource = "file" | "legacy";
 
@@ -94,7 +95,7 @@ function showStatus(message: string, isError = false): void {
 
 /** Comprueba que los datos de la nube ya están cargados. */
 function ensureDataReady(): boolean {
-  if (state.getState().sync.status === "ready") return true;
+  if (getState().sync.status === "ready") return true;
   showStatus("Espera a que terminen de cargar tus datos.", true);
   return false;
 }
@@ -122,7 +123,7 @@ function downloadFile(fileName: string, content: string, mimeType: string): void
 
 function exportJson(): void {
   if (!ensureDataReady()) return;
-  const { data } = state.getState();
+  const { data } = getState();
   downloadFile(
     buildFileName("copia", "json", getTodayIso()),
     serializeAppData(data),
@@ -133,7 +134,7 @@ function exportJson(): void {
 
 function exportCsv(): void {
   if (!ensureDataReady()) return;
-  const { data } = state.getState();
+  const { data } = getState();
   const { expenses } = data;
   if (expenses.length === 0) {
     showStatus("No hay gastos que exportar.", true);
@@ -170,7 +171,7 @@ function offerClearLegacy(): void {
 // ---------- Importar ----------
 
 function openImportDialog(incoming: AppData, source: ImportSource): void {
-  const current = state.getState().data;
+  const current = getState().data;
   const incomingInfo = summarizeData(incoming);
   const currentInfo = summarizeData(current);
   const { report } = mergeAppData(current, incoming);
@@ -232,7 +233,7 @@ async function applyImport(mode: "merge" | "replace"): Promise<void> {
   const incoming = pendingImport;
   if (incoming === null) return;
   const source = pendingSource;
-  const current = state.getState().data;
+  const current = getState().data;
 
   let next: AppData;
   let message: string;
@@ -246,7 +247,7 @@ async function applyImport(mode: "merge" | "replace"): Promise<void> {
   }
 
   setImportBusy(true);
-  const result = await state.replaceAllData(next);
+  const result = await replaceAllData(next);
   setImportBusy(false);
 
   pendingImport = null;
@@ -259,7 +260,7 @@ async function applyImport(mode: "merge" | "replace"): Promise<void> {
 
   if (mode === "replace") {
     const lastMonth = summarizeData(incoming).lastMonth;
-    if (lastMonth !== null) state.setSelectedMonth(lastMonth);
+    if (lastMonth !== null) setSelectedMonth(lastMonth);
   }
   onDataReplaced();
   showStatus(message);
@@ -268,7 +269,7 @@ async function applyImport(mode: "merge" | "replace"): Promise<void> {
 
 // ---------- Arranque ----------
 
-export function initBackup(options: { onDataReplaced: () => void }): void {
+export function mountBackup(options: { onDataReplaced: () => void }): void {
   onDataReplaced = options.onDataReplaced;
 
   backupDom.exportJson.addEventListener("click", exportJson);
