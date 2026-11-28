@@ -7,7 +7,7 @@ import { initAuthUi } from "./shared/auth-ui";
 import { initBackup } from "./backup";
 import { renderChart } from "./shared/charts";
 import { getCategories, guessCategoryFromText } from "./core/categories";
-import { isCategoryFilter, isCategoryKey } from "./core/config";
+import { isCategoryFilter } from "./core/config";
 import {
   parseExpenseLink,
   stripExpenseLinkParams,
@@ -25,10 +25,13 @@ import { mountGoals, renderGoals } from "./features/goals/goals.screen";
 import { mountWallets, renderWallets } from "./features/wallets/wallets.screen";
 import { registerDueRecurringExpenses } from "./features/recurring/recurring.actions";
 import { mountRecurring, renderRecurring } from "./features/recurring/recurring.screen";
+import {
+  mountCategories,
+  renderCategories,
+} from "./features/categories/categories.screen";
 import { mountSavings, renderSavings } from "./features/savings/savings.screen";
 import { subscribeSession } from "./core/session";
 import * as state from "./core/state";
-import { clearPlannerError, form, input, showPlannerError } from "./shared/forms";
 import { initSyncUi } from "./shared/sync-ui";
 import type { AppState, CategoryKey } from "./core/types";
 import {
@@ -89,6 +92,7 @@ function render(appState: AppState): void {
   renderGoals(appState);
   renderWallets(appState);
   renderRecurring(appState);
+  renderCategories(appState);
   renderChart(appState);
   renderSavings(appState);
   syncScreenNavigation();
@@ -470,106 +474,7 @@ mountSavings();
 
 // ---------- Categorías ----------
 
-form("category-form")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearPlannerError("category-error");
-  const name = input("category-name");
-  if (!name) return;
-  void state.addCategory(name.value).then((result) => {
-    if (!result.ok) {
-      showPlannerError("category-error", result.error);
-      return;
-    }
-    showToast(`Categoría «${name.value.trim()}» añadida.`);
-    form("category-form")?.reset();
-    name.focus();
-  });
-});
-
-// Cambiar el nombre: el formulario está oculto dentro de cada fila.
-document.getElementById("categories-list")?.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLButtonElement>("button[data-action]");
-  const action = button?.dataset["action"];
-  const id = button?.dataset["id"];
-  if (!button || !id || !isCategoryKey(id)) return;
-  const row = button.closest<HTMLLIElement>(".row--editable");
-  const editForm = row?.querySelector<HTMLElement>(".inline-edit");
-  if (!row || !editForm) return;
-  if (action === "category-edit" || action === "category-cancel") {
-    const editing = action === "category-edit";
-    row.classList.toggle("is-editing", editing);
-    editForm.hidden = !editing;
-    if (editing) editForm.querySelector<HTMLInputElement>("input")?.select();
-    else row.querySelector<HTMLButtonElement>('[data-action="category-edit"]')?.focus();
-    return;
-  }
-  if (action !== "category-save") return;
-  const name = editForm.querySelector<HTMLInputElement>("[data-category-name]");
-  const error = editForm.querySelector<HTMLParagraphElement>("[data-category-error]");
-  button.disabled = true;
-  void state.renameCategory(id, name?.value ?? "").then((result) => {
-    button.disabled = false;
-    if (result.ok) showToast("Nombre de la categoría cambiado.");
-    else if (error) {
-      error.textContent = result.error;
-      error.hidden = false;
-    }
-  });
-});
-
-// Guardar con Intro dentro del formulario de nombre.
-document.getElementById("categories-list")?.addEventListener("keydown", (event) => {
-  if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement)) return;
-  if (!event.target.matches("[data-category-name]")) return;
-  event.preventDefault();
-  event.target
-    .closest(".inline-edit")
-    ?.querySelector<HTMLButtonElement>('[data-action="category-save"]')
-    ?.click();
-});
-
-document.getElementById("categories-list")?.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLButtonElement>(
-    "button[data-action='category-delete']",
-  );
-  const id = button?.dataset["id"];
-  if (!button || !id || !isCategoryKey(id)) return;
-  const { data } = state.getState();
-  const category = getCategories(data).find((item) => item.id === id);
-  if (!category) return;
-  const expenses = data.expenses.filter((expense) => expense.category === id).length;
-  const recurring = (data.recurring ?? []).filter((item) => item.category === id).length;
-  const moving = [
-    expenses > 0 ? `${expenses} ${expenses === 1 ? "movimiento" : "movimientos"}` : "",
-    recurring > 0
-      ? `${recurring} ${recurring === 1 ? "gasto fijo" : "gastos fijos"}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(" y ");
-  // Se avisa antes de mover nada a «Otros».
-  const question = moving
-    ? `¿Borrar la categoría «${category.name}»? Sus ${moving} pasarán a la categoría «Otros».`
-    : `¿Borrar la categoría «${category.name}»?`;
-  if (!window.confirm(question)) return;
-  button.disabled = true;
-  void state.deleteCategory(id).then((result) => {
-    button.disabled = false;
-    if (!result.ok) {
-      window.alert(result.error);
-      return;
-    }
-    const { movedExpenses, movedRecurring } = result.value;
-    const moved = movedExpenses + movedRecurring;
-    showToast(
-      moved > 0
-        ? `Categoría borrada. ${moved} ${moved === 1 ? "elemento pasa" : "elementos pasan"} a «Otros».`
-        : "Categoría borrada.",
-    );
-  });
-});
+mountCategories();
 
 // ---------- Mes y filtro ----------
 

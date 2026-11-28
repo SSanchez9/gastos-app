@@ -1,12 +1,4 @@
-import {
-  FALLBACK_CATEGORY,
-  MISSING_CATEGORY_ERROR,
-  createCategory,
-  getCategories,
-  isAvailableCategory,
-  planCategoryDeletion,
-  renameCategory as renameInList,
-} from "./categories";
+import { MISSING_CATEGORY_ERROR, isAvailableCategory } from "./categories";
 import { isCategoryKey } from "./config";
 import { createLegacyIncomeMigration } from "../shared/calc";
 import * as repository from "../firebase/repository";
@@ -16,7 +8,6 @@ import type {
   AppData,
   AppState,
   CategoryFilter,
-  CategoryKey,
   Expense,
   MonthKey,
   NewExpense,
@@ -415,57 +406,6 @@ export async function saveFinancialSettings(
   const saved = await repository.saveFinanceSettings(writable.value, settings);
   if (saved.ok) publish({ ...state, data: { ...state.data, ...settings } });
   return saved;
-}
-
-// ---------- Categorías ----------
-
-/** Añade una categoría con icono y color automáticos. */
-export function addCategory(name: string): Promise<Result<null>> {
-  const created = createCategory(
-    name,
-    getCategories(state.data),
-    `cat-${crypto.randomUUID()}`,
-    Date.now(),
-  );
-  if (!created.ok) return Promise.resolve(created);
-  return saveFinancialSettings({
-    categories: [...getCategories(state.data), created.value],
-  });
-}
-
-/** Cambia el nombre de una categoría; sus movimientos no se modifican. */
-export function renameCategory(id: CategoryKey, name: string): Promise<Result<null>> {
-  const renamed = renameInList(getCategories(state.data), id, name);
-  if (!renamed.ok) return Promise.resolve(renamed);
-  return saveFinancialSettings({ categories: renamed.value });
-}
-
-/**
- * Borra una categoría. Sus movimientos y gastos fijos pasan a «Otros»: primero se
- * mueven los movimientos y después se guarda la lista. Si algo falla a medias,
- * repetir el borrado termina el trabajo sin duplicar nada.
- */
-export async function deleteCategory(
-  id: CategoryKey,
-): Promise<Result<{ movedExpenses: number; movedRecurring: number }>> {
-  const writable = requireWritable();
-  if (!writable.ok) return writable;
-  const plan = planCategoryDeletion(state.data, id);
-  if (!plan.ok) return plan;
-  const { categories, expenseIds, recurring, movedRecurring } = plan.value;
-  if (expenseIds.length > 0) {
-    const moved = await repository.moveExpensesToCategory(
-      writable.value,
-      expenseIds,
-      FALLBACK_CATEGORY,
-    );
-    if (!moved.ok) return moved;
-  }
-  const saved = await saveFinancialSettings({ categories, recurring });
-  if (!saved.ok) return saved;
-  if (state.ui.categoryFilter === id)
-    publish({ ...state, ui: { ...state.ui, categoryFilter: "all" } });
-  return { ok: true, value: { movedExpenses: expenseIds.length, movedRecurring } };
 }
 
 // ---------- Ajustes de pantalla (no se guardan) ----------
