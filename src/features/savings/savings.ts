@@ -1,5 +1,5 @@
 import { SAVINGS_TITLE_MAX_LENGTH } from "../../core/config";
-import { getSavingsSummary } from "../../shared/calc";
+import { getIncomeForMonth, getSavingsSummary } from "../../shared/calc";
 import { isValidIsoDate, isValidMonthKey, shiftMonth } from "../../shared/format";
 import type {
   AppData,
@@ -62,9 +62,16 @@ function surplusOf(data: AppData, month: MonthKey): number | null {
 
 /** Último mes con sueldo apuntado (el mes en curso), o null si no hay ninguno. */
 export function getOpenSavingsMonth(data: AppData): MonthKey | null {
+  // El sueldo de un mes puede venir de income.byMonth o de los ingresos con título:
+  // se mira con getIncomeForMonth, igual que al calcular lo que sobra cada mes.
+  const months = new Set([
+    ...Object.keys(data.income.byMonth),
+    ...(data.incomeEntries ?? []).map((entry) => entry.date.slice(0, 7)),
+  ]);
   let latest: MonthKey | null = null;
-  for (const month of Object.keys(data.income.byMonth))
-    if (latest === null || month > latest) latest = month;
+  for (const month of months)
+    if ((latest === null || month > latest) && getIncomeForMonth(data, month) !== null)
+      latest = month;
   return latest;
 }
 

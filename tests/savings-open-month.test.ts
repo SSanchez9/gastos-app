@@ -83,4 +83,23 @@ describe("mes en curso en el ahorro", () => {
     expect(overview?.openMonth).toBe("2027-01");
     expect(overview?.totalCents).toBe(100000 + 50000 + 30000 + 180000 + 5000);
   });
+
+  it("cuenta también los ingresos con título, no solo income.byMonth", () => {
+    const data = sample();
+    data.incomeEntries = [
+      {
+        id: "nomina-ene",
+        title: "Nómina",
+        amountCents: 200000,
+        date: "2027-01-27",
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ];
+    expect(getOpenSavingsMonth(data)).toBe("2027-01");
+    // Diciembre deja de estar en curso y ya suma lo que sobró.
+    expect(getSavingsOverview(data, "2026-12")?.totalCents).toBe(
+      100000 + 50000 + 30000 + 180000 + 5000,
+    );
+  });
 });
