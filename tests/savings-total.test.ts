@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { describeReplacement, mergeAppData } from "../src/io";
+import { describeReplacement, mergeAppData } from "../src/features/backup/io";
 import {
   checkSavingsAdjustment,
   checkSavingsBase,
   getSavingsOverview,
-} from "../src/savings";
-import type { AppData, Expense, SavingsAdjustment } from "../src/types";
-import { parseAppData } from "../src/validate";
+} from "../src/features/savings/savings";
+import type { AppData, Expense, SavingsAdjustment } from "../src/core/types";
+import { parseAppData } from "../src/core/validate";
 
 function expense(id: string, amountCents: number, date: string): Expense {
   return {
@@ -67,10 +67,11 @@ describe("getSavingsOverview", () => {
 
   it("suma la base, lo que sobra cada mes y los ajustes", () => {
     const overview = getSavingsOverview(sample(), "2026-10");
-    expect(overview?.surplusCents).toBe(42000 + 56000 - 12000 + 51000);
+    // Octubre es el último mes con sueldo (en curso): lo que sobra no se suma.
+    expect(overview?.surplusCents).toBe(42000 + 56000 - 12000);
     expect(overview?.adjustmentsCents).toBe(15000 - 10000);
-    expect(overview?.totalCents).toBe(800000 + 137000 + 5000);
-    expect(overview?.countedMonths).toBe(4);
+    expect(overview?.totalCents).toBe(800000 + 86000 + 5000);
+    expect(overview?.countedMonths).toBe(3);
     expect(overview?.monthSurplusCents).toBe(51000);
   });
 
@@ -113,7 +114,7 @@ describe("getSavingsOverview", () => {
       898000,
       901000,
       901000,
-      942000,
+      891000,
     ]);
     expect(history[4]?.surplusCents).toBeNull();
   });

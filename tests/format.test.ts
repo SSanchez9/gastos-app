@@ -10,7 +10,7 @@ import {
   isValidIsoDate,
   isValidMonthKey,
   shiftMonth,
-} from "../src/format";
+} from "../src/shared/format";
 
 describe("eurosToCents", () => {
   it.each([

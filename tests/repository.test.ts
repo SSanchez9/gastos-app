@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Expense } from "../src/types";
+import type { Expense } from "../src/core/types";
 
 const firestoreMocks = vi.hoisted(() => ({
   doc: vi.fn(() => ({})),

@@ -9,10 +9,17 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import type { Unsubscribe, WriteBatch } from "firebase/firestore";
-import { isValidMonthKey } from "../format";
-import type { AppData, CategoryKey, Expense, Income, MonthKey, Result } from "../types";
+import { isValidMonthKey } from "../shared/format";
+import type {
+  AppData,
+  CategoryKey,
+  Expense,
+  Income,
+  MonthKey,
+  Result,
+} from "../core/types";
 import { getFirebaseDb } from "./client";
-import { parseAppData } from "../validate";
+import { parseAppData } from "../core/validate";
 import { diffAppData } from "./diff";
 import { describeFirestoreError } from "./firestore-errors";
 import {

@@ -1,0 +1,230 @@
+import { isCategoryKey } from "./config";
+import * as repository from "../firebase/repository";
+import { getCurrentMonthKey, isValidMonthKey } from "../shared/format";
+import { createEmptyData } from "./storage";
+import type {
+  AppData,
+  AppState,
+  CategoryFilter,
+  MonthKey,
+  Result,
+  SyncState,
+} from "./types";
+
+type Listener = (state: AppState) => void;
+
+function isOnline(): boolean {
+  return typeof navigator === "undefined" ? true : navigator.onLine;
+}
+
+let state: AppState = {
+  data: createEmptyData(),
+  ui: { selectedMonth: getCurrentMonthKey(), categoryFilter: "all" },
+  sync: { status: "signed-out", online: isOnline(), error: null },
+};
+
+const listeners = new Set<Listener>();
+let currentUserId: string | null = null;
+let stopWatching: (() => void) | null = null;
+/** Se incrementa en cada arranque o parada para ignorar avisos de escuchas antiguas. */
+let syncGeneration = 0;
+
+/** Estado actual. Solo lectura: para cambiarlo, usa las acciones de este archivo. */
+export function getState(): AppState {
+  return state;
+}
+
+/** Avisa en cada cambio. Devuelve una función para darse de baja. */
+export function subscribe(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function publish(next: AppState): void {
+  state = next;
+  for (const listener of listeners) listener(state);
+}
+
+function setSync(patch: Partial<SyncState>): void {
+  publish({ ...state, sync: { ...state.sync, ...patch } });
+}
+
+// ---------- Sincronización con Firestore ----------
+
+/** Empieza a escuchar los datos del usuario. Se llama al iniciar sesión. */
+export function startSync(userId: string): void {
+  if (currentUserId === userId && state.sync.status !== "error") return;
+
+  stopWatching?.();
+  currentUserId = userId;
+  syncGeneration += 1;
+  const generation = syncGeneration;
+
+  let expensesReady = false;
+  let incomesReady = false;
+  let financeReady = false;
+
+  publish({
+    ...state,
+    data: createEmptyData(),
+    sync: { ...state.sync, status: "loading", error: null },
+  });
+
+  const markReady = (): void => {
+    if (expensesReady && incomesReady && financeReady)
+      setSync({ status: "ready", error: null });
+  };
+
+  const fail = (message: string): void => {
+    if (generation !== syncGeneration) return;
+    setSync({ status: "error", error: message });
+  };
+
+  const stopExpenses = repository.watchExpenses(
+    userId,
+    (expenses) => {
+      if (generation !== syncGeneration) return;
+      expensesReady = true;
+      publish({ ...state, data: { ...state.data, expenses } });
+      markReady();
+    },
+    fail,
+  );
+
+  const stopIncomes = repository.watchMonthlyIncomes(
+    userId,
+    (income) => {
+      if (generation !== syncGeneration) return;
+      incomesReady = true;
+      publish({ ...state, data: { ...state.data, income } });
+      markReady();
+    },
+    fail,
+  );
+
+  const stopFinance = repository.watchFinanceSettings(
+    userId,
+    (settings) => {
+      if (generation !== syncGeneration) return;
+      financeReady = true;
+      publish({ ...state, data: { ...state.data, ...settings } });
+      markReady();
+    },
+    fail,
+  );
+
+  stopWatching = () => {
+    stopExpenses();
+    stopIncomes();
+    stopFinance();
+  };
+}
+
+/** Deja de escuchar y borra los datos de memoria. Se llama al cerrar sesión. */
+export function stopSync(): void {
+  syncGeneration += 1;
+  stopWatching?.();
+  stopWatching = null;
+  currentUserId = null;
+  publish({
+    ...state,
+    data: createEmptyData(),
+    sync: { status: "signed-out", online: isOnline(), error: null },
+  });
+}
+
+/** Vuelve a intentar la carga tras un error. */
+export function retrySync(): void {
+  const userId = currentUserId;
+  if (userId === null) return;
+  currentUserId = null;
+  startSync(userId);
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => setSync({ online: true }));
+  window.addEventListener("offline", () => setSync({ online: false }));
+}
+
+/** Solo se escribe con sesión, datos cargados y conexión: evita pisar datos sin ver. */
+export function requireWritable(): Result<string> {
+  if (currentUserId === null) {
+    return { ok: false, error: "Inicia sesión para guardar cambios." };
+  }
+  if (state.sync.status !== "ready") {
+    return {
+      ok: false,
+      error: "Tus datos todavía no se han cargado. Espera un momento.",
+    };
+  }
+  if (!state.sync.online) {
+    return { ok: false, error: "Sin conexión: no se pueden guardar cambios." };
+  }
+  return { ok: true, value: currentUserId };
+}
+
+/**
+ * Guarda los ajustes financieros (`finance/settings`) tras comprobar que se puede
+ * escribir. Las acciones de cada funcionalidad pasan por aquí.
+ */
+export async function saveFinancialSettings(
+  patch: Partial<
+    Pick<
+      AppData,
+      | "budgets"
+      | "goals"
+      | "recurring"
+      | "wallets"
+      | "transfers"
+      | "incomeEntries"
+      | "migratedIncomeMonths"
+      | "categories"
+      | "savings"
+    >
+  >,
+): Promise<Result<null>> {
+  const writable = requireWritable();
+  if (!writable.ok) return writable;
+  const settings: Pick<
+    AppData,
+    | "budgets"
+    | "goals"
+    | "recurring"
+    | "wallets"
+    | "transfers"
+    | "incomeEntries"
+    | "migratedIncomeMonths"
+    | "categories"
+    | "savings"
+  > = {
+    budgets: patch.budgets ?? state.data.budgets ?? {},
+    goals: patch.goals ?? state.data.goals ?? [],
+    recurring: patch.recurring ?? state.data.recurring ?? [],
+    wallets: patch.wallets ?? state.data.wallets ?? [],
+    transfers: patch.transfers ?? state.data.transfers ?? [],
+    incomeEntries: patch.incomeEntries ?? state.data.incomeEntries ?? [],
+    migratedIncomeMonths:
+      patch.migratedIncomeMonths ?? state.data.migratedIncomeMonths ?? [],
+    categories: patch.categories ?? state.data.categories,
+    savings: patch.savings ?? state.data.savings,
+  };
+  const saved = await repository.saveFinanceSettings(writable.value, settings);
+  if (saved.ok) publish({ ...state, data: { ...state.data, ...settings } });
+  return saved;
+}
+
+// ---------- Ajustes de pantalla (no se guardan) ----------
+
+export function setSelectedMonth(month: MonthKey): boolean {
+  if (!isValidMonthKey(month)) return false;
+  publish({ ...state, ui: { ...state.ui, selectedMonth: month } });
+  return true;
+}
+
+export function setCategoryFilter(filter: CategoryFilter): boolean {
+  if (filter !== "all" && !isCategoryKey(filter)) return false;
+  publish({ ...state, ui: { ...state.ui, categoryFilter: filter } });
+  return true;
+}

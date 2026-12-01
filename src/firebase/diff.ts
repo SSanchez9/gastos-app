@@ -1,4 +1,4 @@
-import type { AppData, Expense, MonthKey } from "../types";
+import type { AppData, Expense, MonthKey } from "../core/types";
 
 export interface DataChanges {
   expensesToSet: Expense[];

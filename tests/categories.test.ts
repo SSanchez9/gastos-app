@@ -9,12 +9,12 @@ import {
   nextCategoryColor,
   planCategoryDeletion,
   renameCategory,
-} from "../src/categories";
-import { isCategoryKey } from "../src/config";
+} from "../src/core/categories";
+import { isCategoryKey } from "../src/core/config";
 import { documentToExpense } from "../src/firebase/mappers";
-import { expensesToCsv, mergeAppData } from "../src/io";
-import type { AppData, Expense, RecurringExpense, UserCategory } from "../src/types";
-import { parseAppData } from "../src/validate";
+import { expensesToCsv, mergeAppData } from "../src/features/backup/io";
+import type { AppData, Expense, RecurringExpense, UserCategory } from "../src/core/types";
+import { parseAppData } from "../src/core/validate";
 
 const CUSTOM_ID = "cat-1234abcd-5678";
 

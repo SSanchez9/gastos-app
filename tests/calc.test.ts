@@ -9,8 +9,8 @@ import {
   percentagesOfTotal,
   sumCents,
   totalsByCategory,
-} from "../src/calc";
-import type { Expense } from "../src/types";
+} from "../src/shared/calc";
+import type { Expense } from "../src/core/types";
 
 function makeExpense(overrides: Partial<Expense> & Pick<Expense, "id">): Expense {
   return {

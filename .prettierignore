@@ -1,7 +1,12 @@
 .agents/
 .claude/
+.codex/
+.github/agents/
+.github/hooks/
+.github/skills/
+.impeccable/
 design/
 AGENTS.md
 CLAUDE.md
 REGLAS.md
-src/storage.ts
+src/core/storage.ts

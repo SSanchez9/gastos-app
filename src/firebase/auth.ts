@@ -5,7 +5,7 @@ import {
   signOut,
 } from "firebase/auth";
 import type { User } from "firebase/auth";
-import type { Result, SessionUser } from "../types";
+import type { Result, SessionUser } from "../core/types";
 import { describeAuthError } from "./auth-errors";
 import { getFirebaseAuth } from "./client";
 
