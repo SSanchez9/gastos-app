@@ -165,4 +165,3 @@ La organización sigue la idea de Angular: `core/` para lo que existe una sola v
 - `src/assets/fonts/`: fuente Rubik y su licencia.
 - `vite.config.ts`: base `/gastos-app/`, manifiesto y service worker.
 - `tests/`: pruebas unitarias de cálculos, validación, importación, autenticación, sincronización y mappers.
-- `design/reference/`: capturas de referencia de diseño (no forma parte de la app).

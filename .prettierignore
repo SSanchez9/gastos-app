@@ -1,11 +1,5 @@
 .agents/
 .claude/
-.codex/
-.github/agents/
-.github/hooks/
-.github/skills/
-.impeccable/
-design/
 AGENTS.md
 CLAUDE.md
 REGLAS.md
