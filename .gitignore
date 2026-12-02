@@ -25,3 +25,6 @@ dist-ssr
 
 gastos-app-copia-*.json
 gastos-app-gastos-*.csv
+
+# Notas locales de aprendizaje de VibeWise
+.vibe-wise/
