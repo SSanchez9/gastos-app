@@ -36,6 +36,7 @@ const savingsDom = {
   start: getElement("savings-base-start", HTMLButtonElement),
   growth: getElement("savings-growth", HTMLDivElement),
   growthEmpty: getElement("savings-growth-empty", HTMLParagraphElement),
+  growthMeta: getElement("savings-growth-meta", HTMLSpanElement),
   months: getElement("savings-months", HTMLDivElement),
   missing: getElement("savings-missing", HTMLParagraphElement),
   missingText: getElement("savings-missing-text", HTMLSpanElement),
@@ -132,6 +133,7 @@ function renderGrowth(history: readonly SavingsHistoryMonth[] | null): void {
   );
   savingsDom.growthEmpty.hidden = points.length >= 2;
   savingsDom.growth.hidden = points.length < 2;
+  savingsDom.growthMeta.textContent = "Total al final de cada mes";
   if (history === null || points.length < 2) {
     savingsDom.growthEmpty.textContent =
       history === null
@@ -158,6 +160,8 @@ function renderGrowth(history: readonly SavingsHistoryMonth[] | null): void {
   const first = points[0];
   const last = points.at(-1);
   if (first === undefined || last === undefined) return;
+  // Resumen que anima: cuánto ha crecido desde el primer mes del gráfico.
+  savingsDom.growthMeta.textContent = `${signedMoney(last.totalCents - first.totalCents)} desde ${monthName(first.month)}`;
 
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "line-chart__svg");
@@ -185,10 +189,16 @@ function renderGrowth(history: readonly SavingsHistoryMonth[] | null): void {
         "line-chart__month",
         shortMonth.format(monthDate(item.month)).replace(".", ""),
       ),
+      // Cifra solo en el primer y el último mes: la línea ya enseña el camino y así
+      // las etiquetas no se amontonan en el móvil.
       el(
         "span",
         "line-chart__value privacy-amount",
-        item.totalCents === null ? "—" : formatCompactMoney(item.totalCents),
+        item === first || item === last
+          ? formatCompactMoney(item.totalCents ?? 0)
+          : item.totalCents === null
+            ? "—"
+            : "",
       ),
     );
     labels.append(label);

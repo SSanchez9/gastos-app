@@ -367,10 +367,14 @@
   color: inherit;
   cursor: pointer;
 }
+/* «-1,4 mil €» no cabe en una columna estrecha: baja a dos líneas en vez de pisar la
+   de al lado. */
 .month-chart__amount {
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
-  white-space: nowrap;
+  line-height: var(--lh-tight);
+  text-align: center;
+  text-wrap: balance;
 }
 .month-chart__track {
   display: flex;

@@ -30,9 +30,20 @@ const compactMoneyFormatter = new Intl.NumberFormat(LOCALE, {
   notation: "compact",
   maximumFractionDigits: 0,
 });
+// A partir de mil, un decimal: 8.420 € y 9.420 € no deben verse iguales («8 mil €»).
+const compactThousandsFormatter = new Intl.NumberFormat(LOCALE, {
+  style: "currency",
+  currency: CURRENCY,
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
+/** 96631 → "966 €"; 942000 → "9,4 mil €" (etiquetas de gráficos). */
 export function formatCompactMoney(cents: number): string {
-  return compactMoneyFormatter.format(cents / 100);
+  const euros = cents / 100;
+  return (
+    Math.abs(euros) >= 1000 ? compactThousandsFormatter : compactMoneyFormatter
+  ).format(euros);
 }
 
 /** 1250 → "12,50" (para rellenar campos de formulario). */
