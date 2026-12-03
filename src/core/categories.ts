@@ -293,15 +293,9 @@ export function guessCategoryFromText(
   categories: readonly UserCategory[],
 ): CategoryKey | null {
   if (categories.length === 0) return null;
+  const byName = matchCategoryByName(text, categories);
+  if (byName !== null) return byName;
   const normalized = normalizeName(text);
-  const byName = categories.find((category) => {
-    const name = normalizeName(category.name);
-    return (
-      name.length > 0 &&
-      new RegExp(`(^|\\s)${escapeRegExp(name)}(\\s|$)`).test(normalized)
-    );
-  });
-  if (byName) return byName.id;
   const available = new Set(categories.map((category) => category.id));
   const byKeyword = KEYWORD_RULES.find(
     ([pattern, key]) => available.has(key) && pattern.test(normalized),
@@ -310,6 +304,22 @@ export function guessCategoryFromText(
   return available.has(FALLBACK_CATEGORY)
     ? FALLBACK_CATEGORY
     : (categories[0]?.id ?? null);
+}
+
+/** La categoría cuyo nombre aparece como palabra en el texto («35 gimnasio»), si la hay. */
+export function matchCategoryByName(
+  text: string,
+  categories: readonly UserCategory[],
+): CategoryKey | null {
+  const normalized = normalizeName(text);
+  const byName = categories.find((category) => {
+    const name = normalizeName(category.name);
+    return (
+      name.length > 0 &&
+      new RegExp(`(^|\\s)${escapeRegExp(name)}(\\s|$)`).test(normalized)
+    );
+  });
+  return byName?.id ?? null;
 }
 
 function escapeRegExp(text: string): string {

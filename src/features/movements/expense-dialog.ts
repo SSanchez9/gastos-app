@@ -21,7 +21,7 @@ import {
 } from "../../shared/ui";
 import type { ExpenseLink } from "./expense-link";
 import { addExpense, updateExpense } from "./movements.actions";
-import { parseQuickEntry } from "./quick-entry";
+import { parseQuickEntry, quickEntryDraft } from "./quick-entry";
 
 function showExpenseSavedToast(expense: Expense, edited: boolean): void {
   showToast(
@@ -70,6 +70,23 @@ function setEditMode(editing: boolean): void {
   dom.quickEntryPanel.hidden = editing;
   dom.form.hidden = !editing;
   dom.completeExpense.setAttribute("aria-expanded", String(editing));
+}
+
+function selectCategory(category: CategoryKey): void {
+  dom.categoryPicker
+    .querySelector<HTMLButtonElement>(`[data-category="${category}"]`)
+    ?.click();
+}
+
+/** Pasa al formulario completo lo que ya se había escrito en la entrada rápida. */
+function carryQuickEntryToForm(): void {
+  const { data } = getState();
+  const draft = quickEntryDraft(dom.quickEntry.value, getCategories(data), data.expenses);
+  if (draft === null) return;
+  dom.amount.value = draft.amount;
+  dom.note.value = draft.note;
+  if (draft.category !== null) selectCategory(draft.category);
+  if (draft.date !== null) dom.date.value = draft.date;
 }
 
 function showCompleteExpenseForm(): void {
@@ -244,7 +261,10 @@ export function mountExpenseDialog(): void {
     document
       .getElementById("expense-dialog-close")
       ?.addEventListener("click", () => cancelEditing());
-    dom.completeExpense.addEventListener("click", () => showCompleteExpenseForm());
+    dom.completeExpense.addEventListener("click", () => {
+      carryQuickEntryToForm();
+      showCompleteExpenseForm();
+    });
     expenseDialog.addEventListener("click", (event) => {
       if (event.target === expenseDialog) cancelEditing();
     });
@@ -270,11 +290,16 @@ export function mountExpenseDialog(): void {
     quickEntryInput instanceof HTMLInputElement &&
     quickEntrySubmit instanceof HTMLButtonElement
   ) {
-    const addQuickEntry = (): void => {
-      const parsed = parseQuickEntry(
+    const parseInput = (): ReturnType<typeof parseQuickEntry> => {
+      const { data } = getState();
+      return parseQuickEntry(
         quickEntryInput.value.trim(),
-        getCategories(getState().data),
+        getCategories(data),
+        data.expenses,
       );
+    };
+    const addQuickEntry = (): void => {
+      const parsed = parseInput();
       if (parsed === null) {
         quickEntryInput.setCustomValidity("Escribe un importe, por ejemplo: 12 café");
         quickEntryInput.reportValidity();
@@ -284,9 +309,7 @@ export function mountExpenseDialog(): void {
       cancelEditing(false);
       dom.amount.value = parsed.amount;
       dom.note.value = parsed.words;
-      dom.categoryPicker
-        .querySelector<HTMLButtonElement>(`[data-category="${parsed.category}"]`)
-        ?.click();
+      selectCategory(parsed.category);
       dom.date.value = parsed.date;
       dom.form.requestSubmit();
       quickEntryInput.value = "";
@@ -301,10 +324,7 @@ export function mountExpenseDialog(): void {
     });
     quickEntryInput.addEventListener("input", () => {
       quickEntryInput.setCustomValidity("");
-      const parsed = parseQuickEntry(
-        quickEntryInput.value.trim(),
-        getCategories(getState().data),
-      );
+      const parsed = parseInput();
       const amountCents = parsed === null ? null : eurosToCents(parsed.amount);
       renderQuickEntryPreview(
         parsed === null || amountCents === null

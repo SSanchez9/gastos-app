@@ -1,5 +1,9 @@
-import { guessCategoryFromText } from "../../core/categories";
-import type { CategoryKey, UserCategory } from "../../core/types";
+import {
+  guessCategoryFromText,
+  matchCategoryByName,
+  normalizeName,
+} from "../../core/categories";
+import type { CategoryKey, Expense, UserCategory } from "../../core/types";
 
 /** Lo que la entrada rápida ha entendido de un texto. */
 export interface QuickEntry {
@@ -9,10 +13,64 @@ export interface QuickEntry {
   date: string;
 }
 
-/** Interpreta textos como «12 café» o «45 supermercado ayer». */
+/** Lo que pasa al formulario completo desde la entrada rápida. */
+export interface QuickEntryDraft {
+  amount: string;
+  note: string;
+  category: CategoryKey | null;
+  date: string | null;
+}
+
+/**
+ * La categoría que la persona ha usado antes con la misma nota («café» → Social):
+ * la más repetida y, si empatan, la más reciente. Solo cuenta categorías que siguen
+ * en su lista.
+ */
+export function guessCategoryFromHistory(
+  words: string,
+  history: readonly Expense[],
+  categories: readonly UserCategory[],
+): CategoryKey | null {
+  const target = normalizeName(words).replace(/\s+/g, " ");
+  if (target === "") return null;
+  const available = new Set(categories.map((category) => category.id));
+  const tally = new Map<CategoryKey, { count: number; latest: string }>();
+  for (const expense of history) {
+    if (!available.has(expense.category)) continue;
+    if (normalizeName(expense.note).replace(/\s+/g, " ") !== target) continue;
+    const latest = `${expense.date}|${String(expense.createdAt).padStart(15, "0")}`;
+    const entry = tally.get(expense.category);
+    if (entry === undefined) {
+      tally.set(expense.category, { count: 1, latest });
+    } else {
+      entry.count += 1;
+      if (latest > entry.latest) entry.latest = latest;
+    }
+  }
+  let best: CategoryKey | null = null;
+  let bestEntry: { count: number; latest: string } | null = null;
+  for (const [category, entry] of tally) {
+    if (
+      bestEntry === null ||
+      entry.count > bestEntry.count ||
+      (entry.count === bestEntry.count && entry.latest > bestEntry.latest)
+    ) {
+      best = category;
+      bestEntry = entry;
+    }
+  }
+  return best;
+}
+
+/**
+ * Interpreta textos como «12 café» o «45 supermercado ayer». La categoría sale, por
+ * orden, del nombre escrito, de lo que se apuntó antes con esa nota, de las palabras
+ * habituales y, si no, de «Otros».
+ */
 export function parseQuickEntry(
   raw: string,
   categories: readonly UserCategory[],
+  history: readonly Expense[] = [],
 ): QuickEntry | null {
   const amountMatch = raw.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)(?:\s|€|$)/);
   const amount = amountMatch?.[1];
@@ -22,7 +80,10 @@ export function parseQuickEntry(
     .replace(/\b(?:hoy|ayer)\b/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
-  const category = guessCategoryFromText(raw, categories);
+  const category =
+    matchCategoryByName(raw, categories) ??
+    guessCategoryFromHistory(words, history, categories) ??
+    guessCategoryFromText(raw, categories);
   if (category === null) return null;
   const date = new Date();
   if (/\bayer\b/i.test(raw)) date.setDate(date.getDate() - 1);
@@ -32,4 +93,27 @@ export function parseQuickEntry(
     category,
     date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`,
   };
+}
+
+/**
+ * Lo escrito en la entrada rápida, listo para el formulario completo. Si no hay
+ * importe, el texto pasa entero a la nota para no perderlo.
+ */
+export function quickEntryDraft(
+  raw: string,
+  categories: readonly UserCategory[],
+  history: readonly Expense[] = [],
+): QuickEntryDraft | null {
+  const text = raw.trim();
+  if (text === "") return null;
+  const parsed = parseQuickEntry(text, categories, history);
+  if (parsed !== null) {
+    return {
+      amount: parsed.amount,
+      note: parsed.words,
+      category: parsed.category,
+      date: parsed.date,
+    };
+  }
+  return { amount: "", note: text, category: null, date: null };
 }
