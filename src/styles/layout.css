@@ -29,11 +29,10 @@
   text-decoration: none;
 }
 .brand__mark {
+  /* «El guiño»: el tarro del icono de la app (proporción 264 × 322). */
   width: var(--space-6);
-  height: var(--space-6);
+  height: calc(var(--space-6) * 1.22);
   flex: none;
-  border-radius: var(--radius-pill) var(--radius-pill) var(--radius-pill) var(--radius-sm);
-  background: var(--accent);
 }
 
 /* ---------- Acceso ---------- */

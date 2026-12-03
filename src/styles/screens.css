@@ -135,6 +135,17 @@
   gap: var(--space-3) var(--space-4);
   padding: var(--space-4);
 }
+/* Cada tarjeta del trío con un tono suave a juego con su dibujo: presupuesto en lila,
+   gasto fijo en cielo (su calendario) y meta en sol (su tarro se llena de amarillo). */
+.trio > .mini:nth-child(1) {
+  background: var(--lilac);
+}
+.trio > .mini:nth-child(2) {
+  background: var(--sky);
+}
+.trio > .mini:nth-child(3) {
+  background: var(--sun-soft);
+}
 .mini__visual {
   display: grid;
   place-items: center;
@@ -235,26 +246,47 @@
   font-weight: var(--fw-bold);
 }
 
+/* El tarro de las metas: cristal lila con una tapa violeta redondeada encima, que se
+   llena de amarillo sol (el color del ahorro) según lo que llevas guardado. */
 .jar {
   position: relative;
   width: var(--jar-w);
   height: var(--jar-h);
-  overflow: hidden;
+  margin-top: calc(var(--jar-h) * 0.14);
   border-radius: var(--radius-sm) var(--radius-sm) var(--radius) var(--radius);
-  background: var(--mint);
+  background: var(--lilac);
+  box-shadow: inset 0 0 0 var(--border-strong) var(--border);
+}
+.jar::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--jar-h) * -0.14);
+  left: 12%;
+  right: 12%;
+  height: calc(var(--jar-h) * 0.2);
+  border-radius: var(--radius-pill);
+  background: var(--hero);
 }
 .jar__fill {
   position: absolute;
   inset: auto 0 0;
-  height: var(--v, 0%);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--mint-ink);
+  height: calc(var(--v, 0%) * 0.92);
+  border-radius: var(--radius-sm) var(--radius-sm) var(--radius) var(--radius);
+  background: var(--accent);
   transform-origin: bottom;
 }
+/* El porcentaje va arriba, dentro del cristal, con su propia pastilla amarilla: se lee
+   aunque la meta vaya por poco y no tapa el relleno. */
 .jar__pct {
   position: absolute;
-  inset: auto 0 var(--space-1);
-  color: var(--mint);
+  inset: var(--space-2) 0 auto;
+  z-index: 1;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
   text-align: center;
@@ -719,6 +751,16 @@
 }
 .hero--savings .hero__main {
   flex: 1 1 auto;
+  /* Hueco para el tarro de la esquina. */
+  padding-right: calc(var(--hero-jar-w) + var(--space-2));
+}
+/* El tarro del guiño acompaña a «Tienes ahorrado»: ilustración, no dato. */
+.hero__jar {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: var(--hero-jar-w);
+  height: calc(var(--hero-jar-w) * 1.22);
 }
 .savings__start:not([hidden]) {
   margin-top: var(--space-3);

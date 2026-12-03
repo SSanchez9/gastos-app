@@ -55,6 +55,8 @@
   --neutral: #efeaf6;
   --neutral-ink: #574c66;
   --track: #e8e0f6;
+  /* Amarillo muy suave para superficies que hablan del ahorro (la tarjeta de la meta). */
+  --sun-soft: #fff6d1;
   --success: #22603d;
   --success-bg: #d6efdf;
   --warning: #8a5a00;
@@ -146,6 +148,7 @@
   --jar-h: 3.75rem;
   --jar-mini-w: 2.25rem;
   --jar-mini-h: 2.75rem;
+  --hero-jar-w: 4.5rem;
   --line-chart-h: 8rem;
   --equation-min: 9.5rem;
   --handle-w: 2.5rem;
@@ -210,6 +213,7 @@
   --neutral: #332b44;
   --neutral-ink: #d7cee5;
   --track: #332b44;
+  --sun-soft: #352d16;
   --success: #a2e2bb;
   --success-bg: #1e3a2b;
   --warning: #f5c04e;
