@@ -10,6 +10,7 @@ import {
 import { getState } from "../../core/store";
 import { clearPlannerError, form, input, showPlannerError } from "../../shared/forms";
 import { clearMonthlyBudget, setMonthlyBudget } from "./budget.actions";
+import { BUDGET_LEVEL_CLASSES, budgetLevel } from "./budget";
 
 let plannerBudgetKey = "";
 
@@ -49,11 +50,10 @@ export function renderBudget(state: AppState): void {
         "aria-valuetext",
         `${formatPercent(usedPct)} del presupuesto utilizado`,
       );
-      budgetRing.classList.toggle(
-        "ring--warning",
-        spent >= budget * 0.75 && spent < budget,
-      );
-      budgetRing.classList.toggle("ring--danger", spent >= budget);
+      const level = budgetLevel(spent, budget);
+      for (const [key, className] of Object.entries(BUDGET_LEVEL_CLASSES)) {
+        budgetRing.classList.toggle(className, key === level);
+      }
       budgetRingLabel.textContent = formatPercent(Math.round(usedPct));
       const daily = dailyBudgetAllowance(
         Math.max(0, budget - spent),

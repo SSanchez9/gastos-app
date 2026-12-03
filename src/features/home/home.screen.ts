@@ -30,6 +30,7 @@ import {
 } from "../../shared/ui";
 import type { ChartSeries } from "../../shared/ui";
 import { dueDateOf, isRegisteredIn } from "../recurring/recurring";
+import { BUDGET_LEVEL_CLASSES, budgetLevel } from "../budget/budget";
 
 /** Tarjeta principal: lo ahorrado en el mes, con ingresos y gastado. */
 function renderHero(state: AppState): void {
@@ -261,11 +262,10 @@ function renderHomeHighlights(state: AppState): void {
         "aria-valuetext",
         `${formatPercent(usedPct)} del presupuesto utilizado`,
       );
-      budgetMeter.classList.toggle(
-        "ring--warning",
-        spentCents >= budget * 0.75 && spentCents < budget,
-      );
-      budgetMeter.classList.toggle("ring--danger", spentCents >= budget);
+      const level = budgetLevel(spentCents, budget);
+      for (const [key, className] of Object.entries(BUDGET_LEVEL_CLASSES)) {
+        budgetMeter.classList.toggle(className, key === level);
+      }
     }
   }
 

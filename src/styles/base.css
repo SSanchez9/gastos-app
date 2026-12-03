@@ -63,6 +63,8 @@
   --warning-bg: #fdecc4;
   --danger: #a3322b;
   --danger-bg: #fbe4e1;
+  /* Rojo vivo solo para gráficos (anillo del presupuesto casi agotado), ≥ 3:1. */
+  --danger-vivid: #e5322d;
   /* Casi negro: se distingue sobre el fondo, las tarjetas y la tarjeta violeta (3:1). */
   --focus: #050208;
   --scrim: rgb(44 33 51 / 0.5);
@@ -99,6 +101,8 @@
   --fs-xl: 1.625rem;
   --fs-2xl: 2.125rem;
   --fs-display: clamp(2.25rem, 1.8rem + 1.6vw, 2.75rem);
+  /* El ahorro del mes en Inicio: la cifra más grande de la app (48 → 72). */
+  --fs-hero: clamp(3rem, 1.8rem + 4vw, 4.5rem);
   --lh-tight: 1.05;
   --lh-head: 1.25;
   --lh-body: 1.5;
@@ -231,6 +235,7 @@
   --warning-bg: #3d2f12;
   --danger: #ff9e94;
   --danger-bg: #4a2421;
+  --danger-vivid: #ff5a52;
   --focus: #e9deff;
   --scrim: rgb(0 0 0 / 0.6);
   --shadow-rgb: 0 0 0;

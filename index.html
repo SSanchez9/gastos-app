@@ -362,7 +362,7 @@
           <h1 class="visually-hidden" id="home-title">Inicio</h1>
           <div class="home">
             <div class="home__main">
-              <section class="hero" aria-labelledby="summary-title">
+              <section class="hero hero--home" aria-labelledby="summary-title">
                 <div class="hero__main">
                   <h2 class="hero__lead" id="summary-title">Ahorro del mes</h2>
                   <div class="hero__inline">
@@ -377,7 +377,7 @@
                   <p class="hero-chip" id="summary-spent-compare"></p>
                 </div>
                 <ul class="hero__pair">
-                  <li class="stat">
+                  <li class="stat stat--in">
                     <span class="stat__icon stat__icon--in" aria-hidden="true"
                       ><svg class="icon icon--sm"><use href="#i-arrow-in" /></svg
                     ></span>
@@ -388,7 +388,7 @@
                       >
                     </span>
                   </li>
-                  <li class="stat">
+                  <li class="stat stat--out">
                     <span class="stat__icon stat__icon--out" aria-hidden="true"
                       ><svg class="icon icon--sm"><use href="#i-arrow-out" /></svg
                     ></span>
@@ -400,6 +400,9 @@
                     </span>
                   </li>
                 </ul>
+                <svg class="hero__jar" aria-hidden="true" focusable="false">
+                  <use href="#i-tarro" />
+                </svg>
               </section>
               <div hidden>
                 <p id="summary-saved"></p>
@@ -410,7 +413,7 @@
               </div>
 
               <section class="trio" aria-label="Planificación del mes">
-                <article class="card mini">
+                <article class="card mini mini--featured">
                   <div class="mini__visual">
                     <div
                       class="ring"
