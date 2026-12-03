@@ -12,9 +12,10 @@ import {
   el,
   groupByDay,
   monthName,
+  showToast,
 } from "../../shared/ui";
 import { onExpenseDeleted, openEditExpense } from "./expense-dialog";
-import { deleteExpense } from "./movements.actions";
+import { deleteExpense, restoreExpense } from "./movements.actions";
 
 /** Pinta la pantalla Movimientos del mes elegido. */
 export function renderMovements(state: AppState): void {
@@ -25,28 +26,34 @@ export function renderMovements(state: AppState): void {
   renderExpenseList(state);
 }
 
-/** Lápiz y papelera de un movimiento; mountMovements los atiende por data-action. */
-function createExpenseActions(expense: Expense): HTMLSpanElement {
-  const actions = el("span", "row__actions");
+/**
+ * Menú «⋯» de un movimiento (Editar y Eliminar); mountMovements atiende sus botones
+ * por data-action y main.ts cierra los menús al pulsar fuera o con Escape.
+ */
+function createExpenseActions(expense: Expense): HTMLDetailsElement {
+  const description = `gasto de ${formatMoney(expense.amountCents)} del ${formatDate(expense.date)}`;
+  const items = el("div", "row-menu__items");
   for (const [action, verb, icon] of [
     ["edit", "Editar", "edit"],
     ["delete", "Eliminar", "trash"],
   ] as const) {
     const button = el(
       "button",
-      action === "delete" ? "icon-btn icon-btn--danger" : "icon-btn",
+      action === "delete" ? "row-menu__item row-menu__item--danger" : "row-menu__item",
     );
     button.type = "button";
     button.dataset["action"] = action;
     button.dataset["id"] = expense.id;
-    button.setAttribute(
-      "aria-label",
-      `${verb} gasto de ${formatMoney(expense.amountCents)} del ${formatDate(expense.date)}`,
-    );
-    button.append(createIcon(icon, "icon icon--sm"));
-    actions.append(button);
+    button.setAttribute("aria-label", `${verb} ${description}`);
+    button.append(createIcon(icon, "icon icon--sm"), verb);
+    items.append(button);
   }
-  return actions;
+  const menu = el("details", "row-menu");
+  const toggle = el("summary", "icon-btn row-menu__toggle");
+  toggle.setAttribute("aria-label", `Opciones del ${description}`);
+  toggle.append(createIcon("more", "icon icon--sm"));
+  menu.append(toggle, items);
+  return menu;
 }
 
 function createExpenseRow(expense: Expense): HTMLLIElement {
@@ -88,13 +95,23 @@ function renderExpenseList(state: AppState): void {
       : "No hay gastos de esta categoría en este mes.";
 }
 
-async function handleDelete(id: string): Promise<void> {
-  const result = await deleteExpense(id);
+/** Borra sin preguntar y ofrece «Deshacer» durante unos segundos. */
+async function handleDelete(expense: Expense): Promise<void> {
+  const result = await deleteExpense(expense.id);
   if (!result.ok) {
-    window.alert(result.error);
+    showToast(result.error);
     return;
   }
-  onExpenseDeleted(id);
+  onExpenseDeleted(expense.id);
+  showToast("Movimiento eliminado.", {
+    label: "Deshacer",
+    onClick: () => void handleRestore(expense),
+  });
+}
+
+async function handleRestore(expense: Expense): Promise<void> {
+  const result = await restoreExpense(expense);
+  showToast(result.ok ? "Movimiento recuperado." : result.error);
 }
 
 /** Conecta los botones de editar y eliminar de cada movimiento. */
@@ -113,9 +130,7 @@ export function mountMovements(): void {
     if (button.dataset["action"] === "edit") {
       openEditExpense(expense);
     } else if (button.dataset["action"] === "delete") {
-      if (window.confirm("¿Eliminar este gasto? Esta acción no se puede deshacer.")) {
-        void handleDelete(id);
-      }
+      void handleDelete(expense);
     }
   });
 }

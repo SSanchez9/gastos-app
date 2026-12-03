@@ -235,15 +235,58 @@ export function setAmountsHidden(hidden: boolean): void {
   dom.eyeToggle.setAttribute("aria-pressed", String(hidden));
 }
 
+/** Botón opcional de un aviso, como «Deshacer». */
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+const TOAST_MS = 3200;
+// Con un botón hay que dar tiempo a leer y pulsar.
+const TOAST_ACTION_MS = 8000;
 let toastTimer: number | undefined;
-/** Mensaje breve de confirmación, anunciado por lectores de pantalla. */
-export function showToast(message: string): void {
-  dom.toast.textContent = message;
-  dom.toast.hidden = false;
+let toastDuration = TOAST_MS;
+let toastPausable = false;
+
+function hideToast(): void {
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    dom.toast.hidden = true;
-  }, 3200);
+  dom.toast.hidden = true;
+  dom.toast.replaceChildren();
+}
+
+function scheduleToastHide(): void {
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(hideToast, toastDuration);
+}
+
+// Mientras el ratón o el foco están en un aviso con botón, no desaparece.
+for (const type of ["pointerenter", "focusin"] as const) {
+  dom.toast.addEventListener(type, () => {
+    if (toastPausable) window.clearTimeout(toastTimer);
+  });
+}
+for (const type of ["pointerleave", "focusout"] as const) {
+  dom.toast.addEventListener(type, () => {
+    if (toastPausable && !dom.toast.hidden) scheduleToastHide();
+  });
+}
+
+/** Mensaje breve de confirmación, anunciado por lectores de pantalla. */
+export function showToast(message: string, action?: ToastAction): void {
+  dom.toast.replaceChildren(el("span", "toast__text", message));
+  toastPausable = action !== undefined;
+  toastDuration = action === undefined ? TOAST_MS : TOAST_ACTION_MS;
+  if (action !== undefined) {
+    const button = el("button", "toast__action", action.label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      hideToast();
+      action.onClick();
+    });
+    dom.toast.append(button);
+  }
+  dom.toast.hidden = false;
+  scheduleToastHide();
 }
 
 export function createOption(value: string, label: string): HTMLOptionElement {

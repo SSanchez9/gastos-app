@@ -59,6 +59,19 @@ export async function updateExpense(
   return saved.ok ? { ok: true, value: updated } : saved;
 }
 
+/**
+ * Deshace un borrado: vuelve a guardar el movimiento tal como estaba (mismo id, fecha
+ * de creación, cartera y gasto fijo), así que repetirlo no duplica nada.
+ */
+export async function restoreExpense(expense: Expense): Promise<Result<null>> {
+  const writable = requireWritable();
+  if (!writable.ok) return writable;
+  if (getState().data.expenses.some((item) => item.id === expense.id)) {
+    return { ok: true, value: null };
+  }
+  return repository.createExpense(writable.value, expense);
+}
+
 export async function deleteExpense(id: string): Promise<Result<null>> {
   const writable = requireWritable();
   if (!writable.ok) return writable;

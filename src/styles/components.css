@@ -857,6 +857,27 @@ button.pill-link {
   font-weight: var(--fw-medium);
   transform: translateX(-50%);
 }
+.toast:has(.toast__action) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-5);
+}
+/* «Deshacer»: la acción principal del aviso, en amarillo sol como el resto. */
+.toast__action {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+.toast__action:hover {
+  background: var(--accent-hover);
+}
 
 /* Aviso de nueva versión: fijo abajo, por encima de la navegación móvil */
 .update-bar {
