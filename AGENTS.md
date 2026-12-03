@@ -122,12 +122,12 @@ La interfaz principal se define en `index.html`. Cada pantalla tiene su `*.scree
 
 ## Dirección de diseño
 
-Estilo «Sobremesa». Los tokens (claro y oscuro) están en `src/styles/base.css` y son la fuente de verdad. Las maquetas de exploración que llevaron a este estilo están en la rama `design-backup`, solo como referencia.
+Estilo «Violeta y sol»: cálido y alegre, que se sienta «como en casa». Sustituye al anterior «Sobremesa» (ciruela y azafrán). Los tokens (claro y oscuro) están en `src/styles/base.css` y son la fuente de verdad.
 
-- Fondo melocotón muy claro; tarjetas blancas con esquinas redondeadas (14–32 px) y sombras suaves con tinte ciruela. Tipografía Rubik.
-- Tarjeta principal ciruela con la cifra en azafrán, decimales más pequeños e ingresos y gastado a la derecha.
-- Acento azafrán en las acciones principales (miel al pasar el ratón); lila para enlaces y elementos secundarios.
-- Cada categoría tiene icono, tono de fondo y un color fijo en los gráficos (`--cat-*`); el ahorro siempre en azafrán. El color nunca va solo: siempre con nombre o icono.
+- Fondo lila muy claro; tarjetas blancas con esquinas redondeadas (14–32 px) y sombras suaves con tinte violeta. Tipografía Rubik.
+- Tarjeta principal violeta, de color liso (sin degradados), con la cifra en amarillo sol, decimales más pequeños e ingresos y gastado a la derecha. El violeta es lo bastante profundo para que el amarillo se lea también en los decimales (AA).
+- Amarillo sol en las acciones principales (más intenso al pasar el ratón) y también en el ahorro: es una decisión consciente de la dueña. Violeta para enlaces y lila para elementos secundarios.
+- Cada categoría tiene icono, tono de fondo y un color fijo en los gráficos (`--cat-*`); el ahorro siempre en amarillo sol. El color nunca va solo: siempre con nombre o icono.
 - Listas de movimientos agrupadas por día: icono de categoría, título, subtítulo e importe (ingresos en verde con +, gastos con −).
 - Móvil: navegación inferior flotante con el botón de añadir en el centro. Escritorio: barra lateral y grid con columna principal y columna de últimos movimientos.
 - Icono de la app: «El guiño» (tarro con tapa ciruela sobre fondo lila).

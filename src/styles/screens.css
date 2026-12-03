@@ -19,9 +19,7 @@
   overflow: hidden;
   padding: var(--space-5);
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(circle at 100% 0%, var(--hero-glow) 0 30%, transparent 30.5%),
-    var(--hero);
+  background: var(--hero);
   color: var(--on-hero);
   box-shadow: var(--shadow-float);
 }

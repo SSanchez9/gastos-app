@@ -41,8 +41,8 @@ export default defineConfig({
         start_url: "/gastos-app/",
         scope: "/gastos-app/",
         display: "standalone",
-        background_color: "#fbf2ea",
-        theme_color: "#fbf2ea",
+        background_color: "#f3edff",
+        theme_color: "#f3edff",
         icons: [
           { src: "pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
