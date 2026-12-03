@@ -83,6 +83,8 @@
   --cat-grey: #857e8a;
   /* Barras y líneas del ahorro: el sol algo más intenso para que se vea sobre blanco. */
   --savings-color: #f2b705;
+  /* «Resto» en Inicio: lila apagado, distinto del gris de «Otros». */
+  --rest-color: #b9a9d6;
 
   /* Tipografía · Rubik, escala 13-15-17-20-22-26-34-56. Los títulos de sección (22)
      quedan claramente por encima del texto (15-17); las etiquetas van a 13. */
@@ -236,6 +238,7 @@
   --cat-brick: #b95a45;
   --cat-grey: #8e8794;
   --savings-color: #f5c518;
+  --rest-color: #6b5c8a;
 }
 
 /* Reset mínimo */

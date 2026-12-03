@@ -347,34 +347,6 @@
   pointer-events: none;
   transform: translate(-50%, calc(-100% - var(--space-2)));
 }
-.series {
-  display: grid;
-  gap: var(--space-2);
-  width: 100%;
-}
-.series__item {
-  display: grid;
-  grid-template-columns: var(--dot) minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--fs-sm);
-}
-.series__dot {
-  width: var(--dot);
-  height: var(--dot);
-  border-radius: var(--radius-pill);
-  background: var(--c);
-}
-.series__amount {
-  font-weight: var(--fw-semibold);
-  text-align: right;
-}
-.series__pct {
-  min-width: var(--pct-min);
-  color: var(--text-muted);
-  text-align: right;
-}
-
 .month-chart {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -791,25 +763,24 @@
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
+/* El total ya protagoniza la tarjeta violeta: aquí solo cierra la suma, sin destacar. */
 .equation__item--total {
-  background: var(--hero);
-  color: var(--on-hero);
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  border-top: var(--border-strong) solid var(--border);
+  border-radius: 0;
+  background: none;
 }
 .equation__label {
   color: var(--text-muted);
   font-size: var(--fs-xs);
-}
-.equation__item--total .equation__label {
-  color: var(--on-hero-muted);
 }
 .equation__value {
   margin: 0;
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
   white-space: nowrap;
-}
-.equation__item--total .equation__value {
-  color: var(--accent);
 }
 
 /* Evolución del total */

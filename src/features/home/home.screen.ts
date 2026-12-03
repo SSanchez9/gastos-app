@@ -27,6 +27,7 @@ import {
   groupByDay,
   monthName,
 } from "../../shared/ui";
+import type { ChartSeries } from "../../shared/ui";
 import { dueDateOf, isRegisteredIn } from "../recurring/recurring";
 
 /** Tarjeta principal: lo ahorrado en el mes, con ingresos y gastado. */
@@ -405,8 +406,11 @@ function renderHomeHighlights(state: AppState): void {
       );
       const totalPct = series.reduce((total, item) => total + item.pct, 0);
       const scale = totalPct > 100 ? 100 / totalPct : 1;
+      // Inicio resume: las tres categorías mayores, «Resto» y el ahorro. El detalle
+      // completo está en Análisis y en la etiqueta accesible de la barra.
+      const summary = summarizeSeries(series, HOME_TOP_CATEGORIES);
       distributionBar.replaceChildren(
-        ...series.map((item) => {
+        ...summary.map((item) => {
           const segment = el("span", "stackbar__segment");
           segment.style.setProperty("--w", String(item.pct * scale));
           segment.style.setProperty("--c", item.color);
@@ -422,7 +426,7 @@ function renderHomeHighlights(state: AppState): void {
         ? "Los gastos superan los ingresos de este mes."
         : "";
       distributionLegend.replaceChildren(
-        ...series.map((item) => {
+        ...summary.map((item) => {
           const entry = el(
             "li",
             item.savings ? "legend-chip legend-chip--savings" : "legend-chip",
@@ -440,6 +444,30 @@ function renderHomeHighlights(state: AppState): void {
       );
     }
   }
+}
+
+const HOME_TOP_CATEGORIES = 3;
+
+/**
+ * Deja las `top` categorías mayores, junta las demás en «Resto» y mantiene el ahorro
+ * al final. Si solo sobra una categoría, se muestra con su nombre.
+ */
+function summarizeSeries(series: readonly ChartSeries[], top: number): ChartSeries[] {
+  const categories = series.filter((item) => !item.savings);
+  const savings = series.filter((item) => item.savings);
+  if (categories.length <= top + 1) return [...series];
+  const rest = categories.slice(top);
+  return [
+    ...categories.slice(0, top),
+    {
+      label: `Resto (${rest.length})`,
+      cents: rest.reduce((total, item) => total + item.cents, 0),
+      pct: rest.reduce((total, item) => total + item.pct, 0),
+      color: "var(--rest-color)",
+      savings: false,
+    },
+    ...savings,
+  ];
 }
 
 /** Pinta la pantalla Inicio del mes elegido. */

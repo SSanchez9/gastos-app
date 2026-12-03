@@ -187,27 +187,23 @@ function buildDonut(
   return { svg, tooltip };
 }
 
+/**
+ * Leyenda compacta de la dona: nombre y porcentaje. Los importes están en el
+ * desglose de debajo; así no se repiten.
+ */
 function createLegendItem(slice: ChartSeries): HTMLLIElement {
-  const dot = document.createElement("span");
-  dot.className = "series__dot";
+  const dot = el("span", "legend-chip__dot");
   dot.style.setProperty("--c", slice.color);
   dot.setAttribute("aria-hidden", "true");
-
-  const name = document.createElement("span");
-  name.className = "series__name";
-  name.textContent = slice.label;
-
-  const amount = document.createElement("strong");
-  amount.className = "series__amount privacy-amount";
-  amount.textContent = formatMoney(slice.cents);
-
-  const percentage = document.createElement("span");
-  percentage.className = "series__pct";
-  percentage.textContent = formatPercent(slice.pct);
-
-  const item = document.createElement("li");
-  item.className = "series__item";
-  item.append(dot, name, amount, percentage);
+  const item = el(
+    "li",
+    slice.savings ? "legend-chip legend-chip--savings" : "legend-chip",
+  );
+  item.append(
+    dot,
+    el("span", "", slice.label),
+    el("strong", "", formatPercent(slice.pct)),
+  );
   return item;
 }
 

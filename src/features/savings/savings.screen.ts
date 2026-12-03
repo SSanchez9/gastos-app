@@ -236,7 +236,7 @@ function renderBreakdown(overview: SavingsOverview | null): void {
     ),
     breakdownItem("Entradas y salidas", signedMoney(overview.adjustmentsCents)),
     breakdownItem(
-      "Tienes ahorrado",
+      "= Total",
       overview.beforeBase ? "—" : formatMoney(overview.totalCents),
       true,
     ),
