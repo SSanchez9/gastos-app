@@ -179,7 +179,8 @@
       <symbol id="i-swap" viewBox="0 0 24 24">
         <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
       </symbol>
-      <!-- «El guiño», el tarro del icono de la app, con los colores de «Violeta y sol». -->
+      <!-- «El guiño», el tarro del icono de la app, con los colores de «Violeta y sol».
+           La tapa se puede cambiar con --tarro-tapa y --tarro-tapa-brillo (violeta por defecto). -->
       <symbol id="i-tarro" viewBox="124 86 264 322">
         <g stroke="none">
           <rect x="182" y="162" width="148" height="24" rx="4" fill="#fff3c4" />
@@ -192,8 +193,22 @@
           <circle cx="221" cy="270" r="5" fill="#ffffff" />
           <ellipse cx="262" cy="341" rx="9" ry="8" fill="#e8768a" />
           <g transform="rotate(12 259 128)">
-            <rect x="170" y="103" width="179" height="51" rx="22" fill="#6c42bb" />
-            <rect x="193" y="117" width="54" height="9" rx="4.5" fill="#9b7bdb" />
+            <rect
+              x="170"
+              y="103"
+              width="179"
+              height="51"
+              rx="22"
+              style="fill: var(--tarro-tapa, #6c42bb)"
+            />
+            <rect
+              x="193"
+              y="117"
+              width="54"
+              height="9"
+              rx="4.5"
+              style="fill: var(--tarro-tapa-brillo, #9b7bdb)"
+            />
           </g>
         </g>
         <g fill="none" stroke="#2c2133" stroke-width="10" stroke-linecap="round">

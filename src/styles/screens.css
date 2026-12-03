@@ -716,12 +716,19 @@
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
 }
+/* En las tarjetas de meta, los controles van siempre abajo: así «Añadir ahorro» queda a
+   la misma altura en todas las tarjetas de una fila, aunque sus textos midan distinto. */
+.tile:has(.goal-controls) {
+  display: flex;
+  flex-direction: column;
+}
 .goal-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
 }
 .goal-controls .field__input {
   flex: 1 1 var(--basis-sm);
@@ -761,6 +768,9 @@
   right: var(--space-4);
   width: var(--hero-jar-w);
   height: calc(var(--hero-jar-w) * 1.22);
+  /* Sobre la tarjeta violeta, la tapa violeta no se vería: va en blanco. */
+  --tarro-tapa: var(--on-hero);
+  --tarro-tapa-brillo: var(--lilac);
 }
 .savings__start:not([hidden]) {
   margin-top: var(--space-3);
