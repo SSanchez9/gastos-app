@@ -42,8 +42,18 @@
   margin-bottom: var(--space-4);
 }
 .section-title {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-title);
   font-weight: var(--fw-semibold);
+  text-wrap: balance;
+}
+/* Con un botón al lado, el título cede espacio y el botón se queda a su derecha. */
+.section-head:has(> .pill-link, > .button) .section-title {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.section-head > .pill-link,
+.section-head > .button {
+  flex: none;
 }
 .section-meta,
 .note,

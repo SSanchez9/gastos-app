@@ -163,9 +163,11 @@
 .mini__head .text-link {
   min-height: auto;
 }
+/* Etiqueta pequeña: la cifra de debajo es lo que se lee primero. */
 .mini__title {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
 }
 .mini__value {
   font-size: var(--fs-lg);
