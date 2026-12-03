@@ -924,8 +924,8 @@
 }
 
 @media (min-width: 1024px) {
+  .home,
   .savings {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
     gap: var(--space-5);
   }
@@ -938,11 +938,6 @@
   .menu__item--mobile + .menu__item {
     box-shadow: none;
   }
-  .home {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    align-items: stretch;
-    gap: var(--space-5);
-  }
   .home__main {
     align-content: start;
     gap: var(--space-5);
@@ -950,9 +945,29 @@
   .hero {
     padding: var(--space-6);
   }
+  /* Con la barra lateral, a 1024 px una columna lateral se queda en ~245 px: hasta
+     1280 px va todo en una columna ancha y los pares de la tarjeta, en fila. */
+  .hero__pair {
+    flex-direction: row;
+  }
 }
 
 @media (min-width: 1280px) {
+  /* Columna derecha con ancho fijo (Últimos movimientos, Metas, Entradas y salidas). */
+  .home,
+  .savings {
+    grid-template-columns: minmax(0, 1fr) var(--aside-w);
+  }
+  .home {
+    align-items: stretch;
+  }
+  /* La columna principal vuelve a estrecharse: ingresos y gastado, apilados. */
+  .hero__pair {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 1440px) {
   .hero__pair {
     flex-direction: row;
   }

@@ -166,7 +166,8 @@
   --header-controls-w: 22rem;
   --hero-min-h: 11.5rem;
   --logo-size: 6rem;
-  --aside-w: 22rem;
+  /* Cabe «Últimos movimientos» con «Ver todo» en una sola línea. */
+  --aside-w: 24rem;
   --mobile-nav-max: 28rem;
   --month-control-min: 18rem;
   --kpi-min: 9.5rem;
@@ -280,6 +281,11 @@ h2,
 h3,
 h4 {
   line-height: var(--lh-head);
+}
+
+/* Sin palabras sueltas al final de un párrafo («mes.» solo en la última línea). */
+p {
+  text-wrap: pretty;
 }
 
 svg,

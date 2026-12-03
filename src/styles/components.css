@@ -49,7 +49,8 @@
 /* Con un botón al lado, el título cede espacio y el botón se queda a su derecha. */
 .section-head:has(> .pill-link, > .button) .section-title {
   flex: 1 1 0;
-  min-width: 0;
+  /* Nunca más estrecho que su palabra más larga: si ni así cabe, el botón baja. */
+  min-width: min-content;
 }
 .section-head > .pill-link,
 .section-head > .button {
@@ -480,12 +481,17 @@ button.pill-link {
   flex: 1;
   min-width: 0;
 }
+/* Hasta dos líneas antes de cortar: «Billete de tren a Valencia» se lee entero. */
 .row__title {
+  display: -webkit-box;
   overflow: hidden;
   font-size: var(--fs-base);
   font-weight: var(--fw-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--lh-head);
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .row__meta {
   color: var(--text-muted);
@@ -526,12 +532,12 @@ button.pill-link {
 }
 /* En pantallas muy estrechas el icono sobra: la categoría ya va escrita bajo el título. */
 @media (max-width: 379.98px) {
-  .row:has(.row__actions) > .blob {
+  .row:has(.row__actions, .row-menu) > .blob {
     display: none;
   }
 }
 @media (max-width: 639.98px) {
-  .row:has(.row__actions) {
+  .row:has(.row__actions, .row-menu) {
     gap: var(--space-2);
   }
   .row__actions .icon-btn {
