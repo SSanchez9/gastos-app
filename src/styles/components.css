@@ -289,6 +289,17 @@ button.pill-link {
   padding: 0 var(--space-4);
   font-size: var(--fs-sm);
 }
+/* Interruptor de tema: la marca ✓ (no solo el color) dice que está activado. */
+.theme-toggle .icon {
+  display: none;
+}
+.theme-toggle[aria-pressed="true"] {
+  background: var(--lilac);
+  color: var(--lilac-ink);
+}
+.theme-toggle[aria-pressed="true"] .icon {
+  display: block;
+}
 .button--block {
   width: 100%;
 }

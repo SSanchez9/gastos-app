@@ -9,6 +9,7 @@ import {
   formatMonth,
   formatPercent,
   getTodayIso,
+  shiftMonth,
 } from "../../shared/format";
 import { adjustmentValue, getSavingsOverview } from "./savings";
 import type { SavingsHistoryMonth, SavingsOverview } from "./savings";
@@ -97,16 +98,17 @@ function renderHero(overview: SavingsOverview | null, month: MonthKey): void {
   const { openMonth } = overview;
   savingsDom.totalNote.textContent =
     openMonth !== null && openMonth >= overview.baseMonth && openMonth <= month
-      ? `Tu base más lo que te sobra cada mes. ${capitalize(monthName(openMonth))} está en curso: se sumará cuando apuntes el siguiente sueldo.`
-      : "Se calcula solo: tu base más lo que te sobra cada mes.";
-  const inProgress = month === openMonth ? " (en curso, aún no se suma)" : "";
+      ? `Lo de ${monthName(openMonth)} se sumará cuando apuntes el sueldo de ${monthName(shiftMonth(openMonth, 1))}.`
+      : "Se calcula solo, mes a mes.";
   if (overview.monthSurplusCents === null) {
     savingsDom.monthChip.textContent = `${capitalize(monthName(month))}: sin sueldo apuntado`;
   } else {
     savingsDom.monthChip.classList.add(
       overview.monthSurplusCents < 0 ? "hero-chip--down" : "hero-chip--up",
     );
-    savingsDom.monthChip.textContent = `${signedMoney(overview.monthSurplusCents)} en ${monthName(month)}${inProgress}`;
+    // En el mes en curso la nota de arriba explica cuándo se suma; la pastilla queda corta.
+    const when = month === openMonth ? "por sumar" : `en ${monthName(month)}`;
+    savingsDom.monthChip.textContent = `${signedMoney(overview.monthSurplusCents)} ${when}`;
   }
 }
 
@@ -133,8 +135,8 @@ function renderGrowth(history: readonly SavingsHistoryMonth[] | null): void {
   if (history === null || points.length < 2) {
     savingsDom.growthEmpty.textContent =
       history === null
-        ? "Cuando indiques tu ahorro base, aquí verás cómo crece."
-        : "Verás la evolución cuando haya al menos dos meses desde tu base.";
+        ? "Cuando indiques tu ahorro inicial, aquí verás cómo crece."
+        : "Verás cómo crece cuando lleves al menos dos meses.";
     savingsDom.growth.replaceChildren();
     return;
   }
@@ -225,14 +227,14 @@ function renderBreakdown(overview: SavingsOverview | null): void {
   const months = overview.countedMonths;
   savingsDom.breakdown.replaceChildren(
     breakdownItem(
-      `Ahorro base · ${formatMonth(overview.baseMonth)}`,
+      `Ahorro inicial · ${formatMonth(overview.baseMonth)}`,
       formatMoney(overview.baseCents),
     ),
     breakdownItem(
       `Lo que sobró (${months} ${months === 1 ? "mes" : "meses"})`,
       signedMoney(overview.surplusCents),
     ),
-    breakdownItem("Ajustes", signedMoney(overview.adjustmentsCents)),
+    breakdownItem("Entradas y salidas", signedMoney(overview.adjustmentsCents)),
     breakdownItem(
       "Tienes ahorrado",
       overview.beforeBase ? "—" : formatMoney(overview.totalCents),
@@ -295,7 +297,9 @@ function adjustmentRow(
   const text = el("span", "row__text");
   const meta = [
     formatDate(adjustment.date),
-    adjustment.date.slice(0, 7) < baseMonth ? "No cuenta: es anterior a tu base" : "",
+    adjustment.date.slice(0, 7) < baseMonth
+      ? "No cuenta: es anterior a tu ahorro inicial"
+      : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -308,7 +312,7 @@ function adjustmentRow(
       `row__amount privacy-amount${incoming ? " row__amount--in" : ""}`,
       signedMoney(adjustmentValue(adjustment)),
     ),
-    editButton(`el ajuste ${adjustment.title}`, "savings-edit", adjustment.id),
+    editButton(adjustment.title, "savings-edit", adjustment.id),
   );
   return row;
 }
@@ -320,7 +324,7 @@ function renderAdjustments(state: AppState): void {
     savingsDom.adjustments.replaceChildren();
     savingsDom.adjustmentsEmpty.hidden = false;
     savingsDom.adjustmentsEmpty.textContent =
-      "Indica primero tu ahorro base. Después podrás apuntar regalos, herencias o dinero que sacas del ahorro.";
+      "Indica primero tu ahorro inicial. Después podrás apuntar regalos, herencias o dinero que sacas del ahorro.";
     return;
   }
   const sorted = [...savings.adjustments].sort(
@@ -336,7 +340,7 @@ function renderAdjustments(state: AppState): void {
   blob.setAttribute("aria-hidden", "true");
   blob.append(createIcon("jar"));
   const text = el("span", "row__title");
-  text.textContent = "Ahorro base";
+  text.textContent = "Ahorro inicial";
   const baseText = el("span", "row__text");
   baseText.append(
     text,
@@ -350,7 +354,7 @@ function renderAdjustments(state: AppState): void {
       "row__amount row__amount--in privacy-amount",
       formatMoney(savings.baseCents),
     ),
-    editButton("el ahorro base", "savings-base", null),
+    editButton("el ahorro inicial", "savings-base", null),
   );
   savingsDom.adjustments.replaceChildren(
     ...sorted.map((adjustment) => adjustmentRow(adjustment, savings.baseMonth)),
@@ -434,9 +438,12 @@ export function mountSavings(): void {
     if (name) name.value = adjustment?.title ?? "";
     if (date) date.value = adjustment?.date ?? getTodayIso();
     const title = document.getElementById("savings-adjustment-title");
-    if (title) title.textContent = adjustment ? "Editar ajuste" : "Añadir ajuste";
+    if (title)
+      title.textContent = adjustment
+        ? "Editar entrada o salida"
+        : "Entrada o salida del ahorro";
     const submit = document.getElementById("savings-adjustment-submit");
-    if (submit) submit.textContent = adjustment ? "Guardar cambios" : "Añadir ajuste";
+    if (submit) submit.textContent = adjustment ? "Guardar cambios" : "Apuntar";
     if (savingsAdjustmentDelete)
       savingsAdjustmentDelete.hidden = adjustment === undefined;
     savingsAdjustmentDialog.showModal();
@@ -502,14 +509,15 @@ export function mountSavings(): void {
       }
       if (savingsAdjustmentDialog instanceof HTMLDialogElement)
         savingsAdjustmentDialog.close();
-      showToast(editing === null ? "Ajuste añadido." : "Ajuste guardado.");
+      showToast(editing === null ? "Apuntado en tu ahorro." : "Cambios guardados.");
     });
   });
 
   savingsAdjustmentDelete?.addEventListener("click", () => {
     const id = editingAdjustmentId;
     if (id === null) return;
-    if (!window.confirm("¿Borrar este ajuste? Dejará de contar en tu ahorro.")) return;
+    if (!window.confirm("¿Borrar esta entrada o salida? Dejará de contar en tu ahorro."))
+      return;
     void deleteSavingsAdjustment(id).then((result) => {
       if (!result.ok) {
         showPlannerError("savings-adjustment-error", result.error);
@@ -517,7 +525,7 @@ export function mountSavings(): void {
       }
       if (savingsAdjustmentDialog instanceof HTMLDialogElement)
         savingsAdjustmentDialog.close();
-      showToast("Ajuste borrado.");
+      showToast("Borrado de tu ahorro.");
     });
   });
 

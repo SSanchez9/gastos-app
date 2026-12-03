@@ -56,9 +56,8 @@ export function mountTheme(): void {
   function applyTheme(theme: "light" | "dark", persist: boolean): void {
     document.documentElement.dataset.theme = theme;
     if (themeToggle instanceof HTMLButtonElement) {
-      themeToggle.textContent = theme === "dark" ? "Modo oscuro" : "Modo claro";
+      // El texto siempre dice «Modo oscuro»; el estado lo dan aria-pressed y la marca ✓.
       themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
-      themeToggle.setAttribute("aria-label", "Cambiar tema claro u oscuro");
     }
     if (persist) {
       try {

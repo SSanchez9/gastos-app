@@ -186,11 +186,11 @@ function openImportDialog(incoming: AppData, source: ImportSource): void {
   ];
   if (replacement.removesSavingsBase)
     lines.push(
-      "Reemplazar también borra tu ahorro base y sus ajustes: la copia no los tiene.",
+      "Reemplazar también borra tu ahorro inicial y sus entradas y salidas: la copia no los tiene.",
     );
   else if (replacement.removedSavingsAdjustments)
     lines.push(
-      `Reemplazar también borra ${plural(replacement.removedSavingsAdjustments, "ajuste", "ajustes")} del ahorro.`,
+      `Reemplazar también borra ${plural(replacement.removedSavingsAdjustments, "entrada o salida", "entradas y salidas")} del ahorro.`,
     );
   backupDom.summary.replaceChildren(...lines.map(createLine));
 

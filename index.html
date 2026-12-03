@@ -683,7 +683,9 @@
         >
           <div class="screen-heading">
             <h1 class="screen-title" id="savings-title" tabindex="-1">Ahorro</h1>
-            <p class="screen-sub">Tu ahorro base más lo que te sobra cada mes.</p>
+            <p class="screen-sub">
+              Lo que tenías al empezar más lo que te sobra cada mes.
+            </p>
           </div>
           <div class="savings">
             <div class="savings__col">
@@ -701,7 +703,7 @@
                     type="button"
                     id="savings-base-start"
                   >
-                    Indicar ahorro base
+                    Indicar ahorro inicial
                   </button>
                 </div>
                 <svg class="hero__jar" aria-hidden="true" focusable="false">
@@ -716,7 +718,7 @@
                 </div>
                 <div class="line-chart" id="savings-growth"></div>
                 <p class="empty" id="savings-growth-empty">
-                  Cuando indiques tu ahorro base, aquí verás cómo crece.
+                  Cuando indiques tu ahorro inicial, aquí verás cómo crece.
                 </p>
               </section>
 
@@ -746,12 +748,12 @@
                     De dónde sale
                   </h2>
                   <button class="pill-link" type="button" id="savings-base-edit" hidden>
-                    Cambiar base
+                    Cambiar ahorro inicial
                   </button>
                 </div>
                 <dl class="equation privacy-amount" id="savings-breakdown"></dl>
                 <p class="empty" id="savings-breakdown-empty">
-                  Aún no has indicado tu ahorro base.
+                  Aún no has indicado tu ahorro inicial.
                 </p>
               </section>
 
@@ -770,7 +772,9 @@
 
               <section class="card" aria-labelledby="savings-adjustments-title">
                 <div class="section-head">
-                  <h2 class="section-title" id="savings-adjustments-title">Ajustes</h2>
+                  <h2 class="section-title" id="savings-adjustments-title">
+                    Entradas y salidas
+                  </h2>
                   <button
                     class="button button--small"
                     type="button"
@@ -801,7 +805,7 @@
         >
           <div class="screen-heading">
             <h1 class="screen-title" id="more-title" tabindex="-1">Más</h1>
-            <p class="screen-sub">Gestiona ingresos y planificación financiera.</p>
+            <p class="screen-sub">Tu dinero, tus planes y tu cuenta.</p>
           </div>
           <div class="more narrow">
             <section class="menu-group" aria-labelledby="more-money-title">
@@ -935,16 +939,18 @@
                 ></span>
                 <span class="menu__text"
                   ><span class="menu__title">Apariencia</span
-                  ><span class="menu__meta">Cambia entre modo claro y oscuro</span></span
+                  ><span class="menu__meta">Más cómodo de noche</span></span
                 >
                 <button
-                  class="button button--ghost button--small"
+                  class="button button--ghost button--small theme-toggle"
                   type="button"
                   id="theme-toggle"
-                  aria-label="Cambiar tema claro u oscuro"
                   aria-pressed="false"
                 >
-                  Modo claro
+                  <svg class="icon icon--sm" aria-hidden="true">
+                    <use href="#i-check" />
+                  </svg>
+                  Modo oscuro
                 </button>
               </div>
               <div class="card account" id="install-card" hidden>
@@ -1502,7 +1508,7 @@
         </section>
       </main>
 
-      <!-- Ahorro: ajuste y ahorro base -->
+      <!-- Ahorro: entrada o salida del ahorro y ahorro inicial -->
       <dialog
         class="dialog expense-dialog"
         id="savings-adjustment-dialog"
@@ -1511,7 +1517,9 @@
         <span class="dialog__handle" aria-hidden="true"></span>
         <div class="dialog__head">
           <div>
-            <h2 class="dialog__title" id="savings-adjustment-title">Añadir ajuste</h2>
+            <h2 class="dialog__title" id="savings-adjustment-title">
+              Entrada o salida del ahorro
+            </h2>
             <p class="dialog__sub">
               Para el dinero que entra o sale del ahorro sin pasar por tus ingresos y
               gastos: un regalo, una herencia, algo que sacas…
@@ -1521,7 +1529,7 @@
             class="icon-btn"
             type="button"
             data-close-dialog
-            aria-label="Cerrar diálogo de ajuste"
+            aria-label="Cerrar diálogo de entrada o salida"
             autofocus
           >
             <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
@@ -1605,7 +1613,7 @@
           </p>
           <div class="button-group button-group--stretch">
             <button class="button" type="submit" id="savings-adjustment-submit">
-              Añadir ajuste
+              Apuntar
             </button>
             <button
               class="button button--danger"
@@ -1627,7 +1635,7 @@
         <span class="dialog__handle" aria-hidden="true"></span>
         <div class="dialog__head">
           <div>
-            <h2 class="dialog__title" id="savings-base-title">Ahorro base</h2>
+            <h2 class="dialog__title" id="savings-base-title">Ahorro inicial</h2>
             <p class="dialog__sub">
               Lo que tenías ahorrado al empezar un mes. Desde ese mes se suma lo que te
               sobra cada mes.
@@ -1637,7 +1645,7 @@
             class="icon-btn"
             type="button"
             data-close-dialog
-            aria-label="Cerrar diálogo de ahorro base"
+            aria-label="Cerrar diálogo de ahorro inicial"
             autofocus
           >
             <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>

@@ -11,7 +11,6 @@ import type { MonthComparison } from "../../shared/calc";
 import {
   formatDate,
   formatMoney,
-  formatMonth,
   formatPercent,
   getTodayIso,
   shiftMonth,
@@ -89,26 +88,30 @@ function renderHero(state: AppState): void {
 type Trend = "up" | "down" | "flat" | "none";
 
 function describeComparison(comparison: MonthComparison): { text: string; trend: Trend } {
-  const previousName = formatMonth(comparison.previousMonth);
+  // Tono que anima primero: lo bueno se celebra y lo demás se cuenta sin reñir.
+  const previousName = monthName(comparison.previousMonth);
   const { currentCents, previousCents, diffCents, diffPct } = comparison;
 
   if (currentCents === 0 && previousCents === 0) {
-    return { text: "Sin gastos este mes ni el anterior.", trend: "none" };
+    return { text: "Aún no hay gastos este mes ni el anterior.", trend: "none" };
   }
   if (previousCents === 0 || diffPct === null) {
-    return { text: `Sin gastos en ${previousName} para comparar.`, trend: "none" };
+    return {
+      text: `No hay gastos de ${previousName} con los que comparar.`,
+      trend: "none",
+    };
   }
   if (diffCents === 0) {
-    return { text: `Has gastado lo mismo que en ${previousName}.`, trend: "flat" };
+    return { text: `Vas igual que en ${previousName}.`, trend: "flat" };
   }
   if (diffCents > 0) {
     return {
-      text: `${formatMoney(diffCents)} más gastado que en ${previousName} (+${formatPercent(diffPct)})`,
+      text: `${formatMoney(diffCents)} más que en ${previousName} (+${formatPercent(diffPct)})`,
       trend: "up",
     };
   }
   return {
-    text: `${formatMoney(-diffCents)} menos gastado que en ${previousName} (-${formatPercent(-diffPct)})`,
+    text: `¡Bien! ${formatMoney(-diffCents)} menos que en ${previousName} (−${formatPercent(-diffPct)})`,
     trend: "down",
   };
 }
