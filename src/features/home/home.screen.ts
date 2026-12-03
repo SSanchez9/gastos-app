@@ -26,6 +26,7 @@ import {
   el,
   groupByDay,
   monthName,
+  renderHeroAmount,
 } from "../../shared/ui";
 import type { ChartSeries } from "../../shared/ui";
 import { dueDateOf, isRegisteredIn } from "../recurring/recurring";
@@ -37,16 +38,8 @@ function renderHero(state: AppState): void {
   dom.saved.textContent =
     savings.savedCents === null ? "—" : formatMoney(savings.savedCents);
 
-  // Cifra principal: los decimales van más pequeños.
-  const balanceText = savings.savedCents === null ? "—" : formatMoney(savings.savedCents);
-  dom.balance.replaceChildren();
-  const decimalIndex = balanceText.lastIndexOf(",");
-  if (decimalIndex < 0) dom.balance.textContent = balanceText;
-  else {
-    const integer = el("span", "", balanceText.slice(0, decimalIndex));
-    const decimals = el("span", "hero__decimals", balanceText.slice(decimalIndex));
-    dom.balance.append(integer, decimals);
-  }
+  // Cifra principal: los decimales van más pequeños y cuenta al cambiar.
+  renderHeroAmount(dom.balance, savings.savedCents);
   dom.summaryTitle.textContent =
     savings.savedCents === null
       ? `Ahorro de ${monthName(month)}`

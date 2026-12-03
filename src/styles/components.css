@@ -1007,10 +1007,10 @@ button.pill-link {
     transform: scale(var(--press));
   }
   .dialog[open] {
-    animation: dialog-in var(--dur) var(--ease-soft);
+    animation: dialog-in var(--dur-enter) var(--ease-out);
   }
   .toast:not([hidden]) {
-    animation: toast-in var(--dur) var(--ease-soft);
+    animation: toast-in var(--dur-enter) var(--ease-out);
   }
 }
 @keyframes dialog-in {

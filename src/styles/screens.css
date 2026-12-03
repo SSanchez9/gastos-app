@@ -982,14 +982,126 @@
   }
 }
 
-/* Momento único al cargar: el tarro de la meta se llena. */
+/* ---------- Movimiento ----------
+   Idea: el tarro se llena. Las cifras grandes cuentan (renderHeroAmount en ui.ts), los
+   gráficos crecen desde su base y, al cambiar de mes, el contenido se desliza hacia el
+   mes elegido. Todo parte de un estado visible: sin animaciones, se ve igual pero
+   quieto. Se repite al pintar de nuevo (cambio de mes o de datos), no en bucle. */
 @media (prefers-reduced-motion: no-preference) {
+  /* El tarro de las metas se llena. */
   .jar__fill {
-    animation: jar-fill var(--dur-slow) var(--ease-soft) var(--delay) both;
+    animation: jar-fill var(--dur-slow) var(--ease-out) var(--delay) both;
+  }
+  /* Columnas de lo que sobra: suben una tras otra. */
+  .month-chart__bar {
+    transform-origin: bottom;
+    animation: grow-up var(--dur-enter) var(--ease-out) calc(var(--i, 0) * var(--stagger))
+      both;
+  }
+  /* Reparto del ingreso, desglose y «Cómo ha crecido»: se dibujan de izquierda a derecha. */
+  .stackbar,
+  .hbar__fill,
+  .line-chart__svg {
+    animation: reveal-x var(--dur-count) var(--ease-out) both;
+  }
+  /* Dona: entra girando un poco, como una tapa que se enrosca. */
+  .chart > svg {
+    animation: donut-in var(--dur-count) var(--ease-out) both;
+  }
+  /* El tarro de Ahorro saluda al entrar en la pantalla. */
+  .hero__jar {
+    transform-origin: 50% 90%;
+    animation: jar-hello var(--dur-slow) var(--ease-out) var(--delay) both;
+  }
+  /* Menú «⋯»: aparece desde su botón. */
+  .row-menu[open] .row-menu__items {
+    transform-origin: top right;
+    animation: menu-in var(--dur-fast) var(--ease-out);
+  }
+
+  /* Cambio de mes (View Transitions, main.ts): sale hacia un lado y entra por el otro. */
+  .app-screen:not([hidden]) {
+    view-transition-name: pantalla;
+  }
+  ::view-transition-old(pantalla) {
+    animation: month-out-next var(--dur-fast) ease-in both;
+  }
+  ::view-transition-new(pantalla) {
+    animation: month-in-next var(--dur-enter) var(--ease-out) both;
+  }
+  :root[data-month-dir="prev"]::view-transition-old(pantalla) {
+    animation-name: month-out-prev;
+  }
+  :root[data-month-dir="prev"]::view-transition-new(pantalla) {
+    animation-name: month-in-prev;
   }
 }
 @keyframes jar-fill {
   from {
     transform: scaleY(0);
+  }
+}
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes reveal-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes donut-in {
+  from {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.92);
+  }
+}
+@keyframes jar-hello {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  60% {
+    transform: rotate(6deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes month-out-next {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--space-6) * -1));
+  }
+}
+@keyframes month-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(var(--space-6));
+  }
+}
+@keyframes month-out-prev {
+  to {
+    opacity: 0;
+    transform: translateX(var(--space-6));
+  }
+}
+@keyframes month-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--space-6) * -1));
   }
 }

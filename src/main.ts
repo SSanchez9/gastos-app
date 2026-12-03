@@ -158,7 +158,20 @@ for (const [id, delta] of [
 ] as const) {
   document.getElementById(id)?.addEventListener("click", () => {
     const next = shiftMonth(store.getState().ui.selectedMonth, delta);
-    if (!store.setSelectedMonth(next)) render(store.getState());
+    const change = (): void => {
+      if (!store.setSelectedMonth(next)) render(store.getState());
+    };
+    // El contenido se desliza hacia el mes elegido (screens.css, «Cambio de mes»).
+    // Sin View Transitions o con animaciones reducidas, cambia sin más.
+    if (
+      "startViewTransition" in document &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      document.documentElement.dataset["monthDir"] = delta > 0 ? "next" : "prev";
+      document.startViewTransition(change);
+    } else {
+      change();
+    }
   });
 }
 

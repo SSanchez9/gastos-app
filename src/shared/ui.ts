@@ -230,6 +230,55 @@ export function buildSeries(
   return series;
 }
 
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const countAnimations = new WeakMap<HTMLElement, number>();
+
+function paintHeroAmount(target: HTMLElement, text: string): void {
+  const decimalIndex = text.lastIndexOf(",");
+  if (decimalIndex < 0) {
+    target.textContent = text;
+    return;
+  }
+  target.replaceChildren(
+    el("span", "", text.slice(0, decimalIndex)),
+    el("span", "hero__decimals", text.slice(decimalIndex)),
+  );
+}
+
+/**
+ * Cifra grande de una tarjeta violeta, con los decimales más pequeños. Cuando cambia
+ * (al abrir la app o al cambiar de mes) cuenta desde la cifra anterior hasta la nueva:
+ * el tarro «se llena». Sin animaciones del sistema o fuera de pantalla, sale directa.
+ */
+export function renderHeroAmount(target: HTMLElement, cents: number | null): void {
+  window.cancelAnimationFrame(countAnimations.get(target) ?? 0);
+  const previous = target.dataset["cents"];
+  if (cents === null) {
+    delete target.dataset["cents"];
+    paintHeroAmount(target, "—");
+    return;
+  }
+  target.dataset["cents"] = String(cents);
+  const from = previous === undefined ? 0 : Number(previous);
+  if (from === cents || reducedMotion.matches || target.offsetParent === null) {
+    paintHeroAmount(target, formatMoney(cents));
+    return;
+  }
+  const duration =
+    parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--dur-count"),
+    ) || 650;
+  const start = performance.now();
+  const step = (now: number): void => {
+    const progress = Math.min(1, (now - start) / duration);
+    // Frena al final, como el líquido que se asienta.
+    const eased = 1 - (1 - progress) ** 4;
+    paintHeroAmount(target, formatMoney(Math.round(from + (cents - from) * eased)));
+    if (progress < 1) countAnimations.set(target, window.requestAnimationFrame(step));
+  };
+  countAnimations.set(target, window.requestAnimationFrame(step));
+}
+
 export function setAmountsHidden(hidden: boolean): void {
   document.body.classList.toggle("amounts-hidden", hidden);
   dom.eyeToggle.setAttribute("aria-pressed", String(hidden));

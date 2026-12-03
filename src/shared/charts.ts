@@ -26,6 +26,8 @@ export function renderMonthColumns(
       column.className = isCurrent
         ? "month-chart__item month-chart__item--current"
         : "month-chart__item";
+      // Orden para que las columnas crezcan una tras otra (ver --i en screens.css).
+      column.style.setProperty("--i", String(index));
       column.setAttribute("aria-expanded", "false");
       column.setAttribute("aria-haspopup", "tooltip");
 

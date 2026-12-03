@@ -19,7 +19,7 @@ import type {
   SavingsAdjustment,
   SavingsGoal,
 } from "../../core/types";
-import { createIcon, el, getElement, showToast } from "../../shared/ui";
+import { createIcon, el, getElement, renderHeroAmount, showToast } from "../../shared/ui";
 import { getState } from "../../core/store";
 import { clearPlannerError, form, input, showPlannerError } from "../../shared/forms";
 import {
@@ -68,16 +68,7 @@ function joinMonths(months: readonly MonthKey[]): string {
 
 /** Cifra principal con los decimales más pequeños, como en Inicio. */
 function renderTotal(cents: number | null): void {
-  const text = cents === null ? "—" : formatMoney(cents);
-  const decimalIndex = text.lastIndexOf(",");
-  if (decimalIndex < 0) {
-    savingsDom.total.textContent = text;
-    return;
-  }
-  savingsDom.total.replaceChildren(
-    el("span", "", text.slice(0, decimalIndex)),
-    el("span", "hero__decimals", text.slice(decimalIndex)),
-  );
+  renderHeroAmount(savingsDom.total, cents);
 }
 
 function renderHero(overview: SavingsOverview | null, month: MonthKey): void {
