@@ -1,26 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
   <g clip-path="url(#tile)">
-    <rect width="512" height="512" fill="#ecdef4"/>
-    <circle cx="512" cy="0" r="205" fill="#dfc8ee"/>
-  </g>
-  <g>
-    <rect x="182" y="162" width="148" height="24" rx="4" fill="#fbe9d0"/>
-    <clipPath id="jar"><rect x="133" y="177" width="246" height="224" rx="52"/></clipPath>
-    <rect x="133" y="177" width="246" height="224" rx="52" fill="#f5bd3c"/>
-    <ellipse cx="398" cy="289" rx="88" ry="150" fill="#dc9f1f" clip-path="url(#jar)"/>
-    <rect x="157" y="221" width="16" height="58" rx="8" fill="#fbe2a8"/>
-    <circle cx="165" cy="298" r="8" fill="#fbe2a8"/>
-    <ellipse cx="189" cy="317" rx="21" ry="12" fill="#f19a86"/>
-    <ellipse cx="331" cy="317" rx="21" ry="12" fill="#f19a86"/>
-    <circle cx="215" cy="276" r="17" fill="#3d1f4e"/>
-    <circle cx="221" cy="270" r="5" fill="#ffffff"/>
-    <path d="M274 283 Q298 262 323 283" fill="none" stroke="#3d1f4e" stroke-width="10" stroke-linecap="round"/>
-    <ellipse cx="262" cy="341" rx="9" ry="8" fill="#e8768a"/>
-    <path d="M222 322 Q260 352 298 322" fill="none" stroke="#3d1f4e" stroke-width="10" stroke-linecap="round"/>
-    <g transform="rotate(12 259 128)">
-      <rect x="170" y="103" width="179" height="51" rx="22" fill="#4a2a5b"/>
-      <rect x="193" y="117" width="54" height="9" rx="4.5" fill="#7d5a91"/>
+  <rect width="512" height="512" fill="#6c42bb"/>
+  <g transform="translate(256 262) scale(0.96) translate(-256 -262)">
+    <clipPath id="b1"><path d="M182 196 C150 206 130 238 130 292 V338 C130 392 172 420 256 420 C340 420 382 392 382 338 V292 C382 238 362 206 330 196 Z"/></clipPath>
+    <path d="M182 196 C150 206 130 238 130 292 V338 C130 392 172 420 256 420 C340 420 382 392 382 338 V292 C382 238 362 206 330 196 Z" fill="#ffd43b"/>
+    <path d="M360 200 C420 260 400 400 300 430 L420 430 L420 200 Z" fill="#f5b800" clip-path="url(#b1)"/>
+    <path d="M182 196 C150 206 130 238 130 292 V338 C130 392 172 420 256 420 C340 420 382 392 382 338 V292 C382 238 362 206 330 196 Z" fill="none" stroke="#2c2133" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="178" y="170" width="156" height="30" rx="10" fill="#fff3c4" stroke="#2c2133" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M160 262 Q158 238 172 222" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="157" cy="290" r="7" fill="#ffffff"/>
+    <ellipse cx="184" cy="332" rx="22" ry="13" fill="#f19a86"/>
+    <ellipse cx="328" cy="332" rx="22" ry="13" fill="#f19a86"/>
+    <circle cx="210" cy="290" r="19" fill="#2c2133"/>
+    <circle cx="217" cy="283" r="6" fill="#ffffff"/>
+    <path d="M276 296 Q300 272 326 296" fill="none" stroke="#2c2133" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <clipPath id="m1"><path d="M220 330 Q256 384 292 330 Z"/></clipPath>
+    <path d="M220 330 Q256 384 292 330 Z" fill="#2c2133"/>
+    <ellipse cx="258" cy="360" rx="20" ry="12" fill="#e8768a" clip-path="url(#m1)"/>
+    <path d="M220 330 Q256 384 292 330 Z" fill="none" stroke="#2c2133" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="rotate(-16 256 128)">
+      <rect x="166" y="104" width="180" height="50" rx="22" fill="#c6adf7" stroke="#2c2133" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="190" y="118" width="56" height="10" rx="5" fill="#ffffff"/>
     </g>
+    <path d="M140 132 q-10 -16 0 -32" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M118 150 q-14 -24 0 -48" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".6"/>
+    <path d="M392 92 Q396.68 113.32 418 118 Q396.68 122.68 392 144 Q387.32 122.68 366 118 Q387.32 113.32 392 92 Z" fill="#ffd43b"/>
+    <path d="M420 167 Q422.34 177.66 433 180 Q422.34 182.34 420 193 Q417.66 182.34 407 180 Q417.66 177.66 420 167 Z" fill="#ffffff"/>
+  </g>
   </g>
 </svg>

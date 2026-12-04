@@ -130,7 +130,7 @@ Estilo «Violeta y sol»: cálido y alegre, que se sienta «como en casa». Sust
 - Cada categoría tiene icono, tono de fondo y un color fijo en los gráficos (`--cat-*`); el ahorro siempre en amarillo sol. El color nunca va solo: siempre con nombre o icono.
 - Listas de movimientos agrupadas por día: icono de categoría, título, subtítulo e importe (ingresos en verde con +, gastos con −).
 - Móvil: navegación inferior flotante con el botón de añadir en el centro. Escritorio: barra lateral y grid con columna principal y columna de últimos movimientos.
-- Icono de la app: «El guiño» (tarro con tapa ciruela sobre fondo lila).
+- Icono de la app: «El guiño, dibujado» (bote amarillo sol con contorno de tinta, tapa lila saltando, boca abierta y chispas sobre fondo violeta).
 
 Alcance en tareas de diseño: `index.html`, `src/styles/`, `src/shared/ui.ts`, `src/shared/auth-ui.ts`, `src/shared/sync-ui.ts`, `src/shared/charts.ts`, los `*.screen.ts` de `src/features/` y, solo para conectar eventos o IDs, `src/main.ts`. No toques `calc`, `format`, `io`, `validate`, `types`, `storage`, `store`, `session`, los `*.actions.ts` ni `src/firebase/`. Conserva todos los IDs y atributos que el código TypeScript enlaza.
 
