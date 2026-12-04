@@ -818,9 +818,6 @@
   right: var(--space-4);
   width: var(--hero-jar-w);
   height: calc(var(--hero-jar-w) * 1.22);
-  /* Sobre la tarjeta violeta, la tapa violeta no se vería: va en blanco. */
-  --tarro-tapa: var(--on-hero);
-  --tarro-tapa-brillo: var(--lilac);
 }
 .savings__start:not([hidden]) {
   margin-top: var(--space-3);

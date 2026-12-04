@@ -179,42 +179,69 @@
       <symbol id="i-swap" viewBox="0 0 24 24">
         <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
       </symbol>
-      <!-- «El guiño», el tarro del icono de la app, con los colores de «Violeta y sol».
-           La tapa se puede cambiar con --tarro-tapa y --tarro-tapa-brillo (violeta por defecto). -->
-      <symbol id="i-tarro" viewBox="124 86 264 322">
+      <!-- «El guiño, dibujado»: el mismo tarro del icono de la app, sin fondo ni chispas.
+           La tapa se puede cambiar con --tarro-tapa y --tarro-tapa-brillo (lila por defecto). -->
+      <symbol id="i-tarro" viewBox="104 62 304 370">
         <g stroke="none">
-          <rect x="182" y="162" width="148" height="24" rx="4" fill="#fff3c4" />
-          <rect x="133" y="177" width="246" height="224" rx="52" fill="#ffd43b" />
-          <rect x="157" y="221" width="16" height="58" rx="8" fill="#fff3c4" />
-          <circle cx="165" cy="298" r="8" fill="#fff3c4" />
-          <ellipse cx="189" cy="317" rx="21" ry="12" fill="#f19a86" />
-          <ellipse cx="331" cy="317" rx="21" ry="12" fill="#f19a86" />
-          <circle cx="215" cy="276" r="17" fill="#2c2133" />
-          <circle cx="221" cy="270" r="5" fill="#ffffff" />
-          <ellipse cx="262" cy="341" rx="9" ry="8" fill="#e8768a" />
-          <g transform="rotate(12 259 128)">
+          <path
+            d="M182 196 C150 206 130 238 130 292 V338 C130 392 172 420 256 420 C340 420 382 392 382 338 V292 C382 238 362 206 330 196 Z"
+            fill="#ffd43b"
+          />
+          <path
+            d="M330 196 C362 206 382 238 382 292 V338 C382 392 344 418 300 421 C362 380 374 290 340 202 Z"
+            fill="#f5b800"
+          />
+          <circle cx="157" cy="290" r="7" fill="#ffffff" />
+          <ellipse cx="184" cy="332" rx="22" ry="13" fill="#f19a86" />
+          <ellipse cx="328" cy="332" rx="22" ry="13" fill="#f19a86" />
+          <circle cx="210" cy="290" r="19" fill="#2c2133" />
+          <circle cx="217" cy="283" r="6" fill="#ffffff" />
+          <path d="M220 330 Q256 384 292 330 Z" fill="#2c2133" />
+          <path
+            d="M238 348 Q258 336 278 348 Q268 357 257 357 Q245 357 238 348 Z"
+            fill="#e8768a"
+          />
+        </g>
+        <g
+          stroke="#2c2133"
+          stroke-width="11"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path
+            d="M182 196 C150 206 130 238 130 292 V338 C130 392 172 420 256 420 C340 420 382 392 382 338 V292 C382 238 362 206 330 196 Z"
+            fill="none"
+          />
+          <rect x="178" y="170" width="156" height="30" rx="10" fill="#fff3c4" />
+          <path d="M276 296 Q300 272 326 296" fill="none" />
+          <path d="M220 330 Q256 384 292 330 Z" fill="none" stroke-width="9" />
+          <g transform="rotate(-16 256 128)">
             <rect
-              x="170"
-              y="103"
-              width="179"
-              height="51"
+              x="166"
+              y="104"
+              width="180"
+              height="50"
               rx="22"
-              style="fill: var(--tarro-tapa, #6c42bb)"
+              style="fill: var(--tarro-tapa, #c6adf7)"
             />
             <rect
-              x="193"
-              y="117"
-              width="54"
-              height="9"
-              rx="4.5"
-              style="fill: var(--tarro-tapa-brillo, #9b7bdb)"
+              x="190"
+              y="118"
+              width="56"
+              height="10"
+              rx="5"
+              stroke="none"
+              style="fill: var(--tarro-tapa-brillo, #ffffff)"
             />
           </g>
         </g>
-        <g fill="none" stroke="#2c2133" stroke-width="10" stroke-linecap="round">
-          <path d="M274 283 Q298 262 323 283" />
-          <path d="M222 322 Q260 352 298 322" />
-        </g>
+        <path
+          d="M160 262 Q158 238 172 222"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="12"
+          stroke-linecap="round"
+        />
       </symbol>
     </svg>
 
