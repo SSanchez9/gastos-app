@@ -969,6 +969,23 @@
   .stat__value {
     font-size: var(--fs-sm);
   }
+  /* En Inicio, el hueco del tarro solo en las líneas que tiene al lado; el mensaje
+     y la pareja de ingresos y gastado llegan hasta el borde de la tarjeta. */
+  .hero--home .hero__main,
+  .hero--home .hero__pair {
+    flex: 1 1 100%;
+  }
+  .hero--home .hero__main {
+    padding-right: 0;
+  }
+  .hero--home .hero__lead,
+  .hero--home .hero__inline,
+  .hero--home .hero__status {
+    padding-right: calc(var(--hero-jar-w) + var(--space-2));
+  }
+  .hero--home .hero-chip {
+    justify-self: stretch;
+  }
 }
 @media (max-width: 379.98px) {
   /* Muy estrecho: fuera el icono; la etiqueta ya dice cuál es cuál. */
