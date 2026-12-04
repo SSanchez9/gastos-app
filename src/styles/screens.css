@@ -199,7 +199,7 @@
 /* Lo que te queda del presupuesto manda por tamaño: anillo grande, cifra enorme y
    sombra flotante. */
 .trio > .mini.mini--featured {
-  --ring: 5.5rem;
+  --ring: var(--ring-md);
   --track: var(--surface);
   box-shadow: var(--shadow-float);
 }
@@ -1109,6 +1109,95 @@
   /* La columna principal vuelve a estrecharse: ingresos y gastado, apilados. */
   .hero__pair {
     flex-direction: column;
+  }
+
+  /* Inicio cabe en una pantalla, sin desplazar la página: ocupa justo el alto que
+     queda bajo la cabecera. Columna principal: tarjeta del mes y el trío en una fila.
+     Columna derecha: el reparto y los últimos movimientos, que se desplazan dentro de
+     su tarjeta si no caben. */
+  .home {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "hero split"
+      "trio activity"
+      ". activity";
+    height: calc(
+      100dvh - var(--space-6) - var(--tap-lg) - var(--space-5) - var(--space-7)
+    );
+  }
+  .home__main {
+    display: contents;
+  }
+  .home .hero--home {
+    grid-area: hero;
+  }
+  .home .trio {
+    grid-area: trio;
+  }
+  .home__main > .card {
+    grid-area: split;
+  }
+  /* El reparto, compacto en la columna estrecha: no debe ser más alto que la tarjeta
+     del mes. */
+  .home__main > .card {
+    align-self: start;
+  }
+  .home__main > .card .section-head {
+    margin-bottom: var(--space-3);
+  }
+  .home__main > .card .section-title {
+    font-size: var(--fs-lg);
+  }
+  .home__main > .card .legend-chips {
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+  }
+  .home__main > .card .legend-chip {
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--fs-xs);
+  }
+  .home .activity {
+    grid-area: activity;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Tarjeta del mes más compacta: tarro y pegatinas un punto menores. */
+  .hero--home {
+    --hero-jar-w: var(--hero-jar-w-sm);
+    padding: var(--space-5) var(--space-6);
+  }
+  .hero--home .stat {
+    padding-block: var(--space-1);
+  }
+  .hero--home .stat__icon {
+    width: var(--blob-sm);
+    height: var(--blob-sm);
+  }
+  /* Presupuesto, gasto fijo y meta, uno al lado del otro: dibujo arriba, texto debajo. */
+  .trio {
+    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+  }
+  .trio > .mini {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: start;
+  }
+  .trio > .mini.mini--featured {
+    --ring: calc(var(--ring-md) * 0.75);
+    grid-row: auto;
+    grid-column: auto;
+    padding: var(--space-4);
+  }
+  .mini--featured .mini__value {
+    font-size: var(--fs-lg);
+  }
+  .mini--featured .ring__value {
+    font-size: var(--fs-xs);
+  }
+  .trio .mini__body {
+    width: 100%;
   }
 }
 
