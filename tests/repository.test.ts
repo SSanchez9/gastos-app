@@ -1,5 +1,8 @@
+import { TestBed } from "@angular/core/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Expense } from "../src/core/types";
+import { FIRESTORE } from "../src/firebase/firebase.providers";
+import { RepositoryService } from "../src/firebase/repository.service";
 
 const firestoreMocks = vi.hoisted(() => ({
   doc: vi.fn(() => ({})),
@@ -18,14 +21,15 @@ vi.mock("firebase/firestore", () => ({
   writeBatch: vi.fn(),
 }));
 
-vi.mock("../src/firebase/client", () => ({ getFirebaseDb: () => ({}) }));
-
-import { updateExpense } from "../src/firebase/repository";
-
 describe("updateExpense", () => {
+  let repository: RepositoryService;
+
   beforeEach(() => {
     vi.clearAllMocks();
     firestoreMocks.updateDoc.mockResolvedValue(undefined);
+    // Firestore falso: las funciones de firebase/firestore también están simuladas.
+    TestBed.configureTestingModule({ providers: [{ provide: FIRESTORE, useValue: {} }] });
+    repository = TestBed.inject(RepositoryService);
   });
 
   it("elimina walletId cuando el movimiento se guarda sin cartera", async () => {
@@ -39,7 +43,7 @@ describe("updateExpense", () => {
       updatedAt: 2,
     };
 
-    const result = await updateExpense("user-1", expense);
+    const result = await repository.updateExpense("user-1", expense);
     const update = firestoreMocks.updateDoc.mock.calls[0]?.[1] as
       Record<string, unknown> | undefined;
 

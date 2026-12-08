@@ -1,0 +1,451 @@
+<div class="screen-heading">
+  <h1 class="screen-title" id="savings-title" tabindex="-1">Ahorro</h1>
+  <p class="screen-sub">Lo que tenías al empezar más lo que te sobra cada mes.</p>
+</div>
+<div class="savings">
+  <div class="savings__col">
+    <section class="hero hero--savings" aria-labelledby="savings-total-title">
+      <div class="hero__main">
+        <h2 class="hero__lead" id="savings-total-title">Tienes ahorrado</h2>
+        <p
+          class="hero__amount privacy-amount"
+          id="savings-total"
+          heroKey="savings"
+          [appHeroAmount]="heroCents()"
+        ></p>
+        <p class="hero__sub" id="savings-total-note">{{ heroNote() }}</p>
+        <p
+          class="hero-chip privacy-amount"
+          id="savings-month-chip"
+          [class]="monthChip().trend"
+        >
+          {{ monthChip().text }}
+        </p>
+        <button
+          class="button savings__start"
+          type="button"
+          id="savings-base-start"
+          [hidden]="overview() !== null"
+          (click)="openBase()"
+        >
+          Indicar ahorro inicial
+        </button>
+      </div>
+      <svg class="hero__jar" appIcon="tarro"></svg>
+    </section>
+
+    <section class="card" aria-labelledby="savings-growth-title">
+      <div class="section-head">
+        <h2 class="section-title" id="savings-growth-title">Cómo ha crecido</h2>
+        <span class="section-meta privacy-amount" id="savings-growth-meta">{{
+          growth().meta
+        }}</span>
+      </div>
+      <div class="line-chart" id="savings-growth" [hidden]="growth().chart === null">
+        @if (growth().chart; as chart) {
+          <svg
+            class="line-chart__svg"
+            viewBox="0 0 120 100"
+            preserveAspectRatio="none"
+            role="img"
+            [attr.aria-label]="chart.ariaLabel"
+          >
+            <svg:path class="line-chart__area" [attr.d]="chart.area" />
+            <svg:path class="line-chart__line" [attr.d]="chart.line" />
+          </svg>
+          <ol class="line-chart__labels">
+            @for (label of chart.labels; track label.month) {
+              <li
+                class="line-chart__label"
+                [class.line-chart__label--current]="label.current"
+              >
+                <span class="line-chart__month">{{ label.name }}</span
+                ><span class="line-chart__value privacy-amount">{{ label.value }}</span>
+              </li>
+            }
+          </ol>
+        }
+      </div>
+      <p class="empty" id="savings-growth-empty" [hidden]="growth().chart !== null">
+        {{ growth().empty }}
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="savings-months-title">
+      <div class="section-head">
+        <h2 class="section-title" id="savings-months-title">Lo que te sobra cada mes</h2>
+        <span class="section-meta">Ingresos − gastos</span>
+      </div>
+      <div
+        class="month-chart"
+        id="savings-months"
+        appMonthColumns
+        [months]="months()"
+        idPrefix="savings-month"
+      ></div>
+      <p class="callout" id="savings-missing" [hidden]="missingText() === ''">
+        <svg class="icon icon--sm" appIcon="alert"></svg
+        ><span id="savings-missing-text">{{ missingText() }}</span
+        ><a class="text-link" routerLink="/income">Añadir sueldo</a>
+      </p>
+    </section>
+  </div>
+
+  <div class="savings__col">
+    <section class="card" aria-labelledby="savings-breakdown-title">
+      <div class="section-head">
+        <h2 class="section-title" id="savings-breakdown-title">De dónde sale</h2>
+        <button
+          class="pill-link"
+          type="button"
+          id="savings-base-edit"
+          aria-label="Editar ahorro inicial"
+          [hidden]="overview() === null"
+          (click)="openBase()"
+        >
+          Editar
+        </button>
+      </div>
+      <dl class="equation privacy-amount" id="savings-breakdown">
+        @for (item of breakdown(); track item.label) {
+          <div class="equation__item" [class.equation__item--total]="item.total">
+            <dt class="equation__label">{{ item.label }}</dt>
+            <dd class="equation__value">{{ item.value }}</dd>
+          </div>
+        }
+      </dl>
+      <p class="empty" id="savings-breakdown-empty" [hidden]="overview() !== null">
+        Aún no has indicado tu ahorro inicial.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="savings-goals-title">
+      <div class="section-head">
+        <h2 class="section-title" id="savings-goals-title">Metas</h2>
+        <a class="pill-link" routerLink="/goals">Ver metas</a>
+      </div>
+      <ul class="goal-minis" id="savings-goals">
+        @for (goal of goals(); track goal.id) {
+          <li class="goal-mini">
+            <div
+              class="jar jar--mini"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="'Progreso de ' + goal.name"
+              [attr.aria-valuenow]="goal.rounded"
+              [style.--v]="goal.progress"
+            >
+              <span class="jar__fill"></span>
+            </div>
+            <span class="goal-mini__text"
+              ><span class="goal-mini__name">{{ goal.name }}</span
+              ><span class="goal-mini__meta"
+                ><span class="privacy-amount">{{ goal.savedCents | money }}</span> de
+                <span class="privacy-amount">{{ goal.targetCents | money }}</span> ·
+                {{ goal.pct }}</span
+              ></span
+            >
+          </li>
+        }
+      </ul>
+      <p class="empty" id="savings-goals-empty" [hidden]="goals().length > 0">
+        Aún no tienes metas. Crea una para seguir lo que apartas para algo.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="savings-adjustments-title">
+      <div class="section-head">
+        <h2 class="section-title" id="savings-adjustments-title">Entradas y salidas</h2>
+        <button
+          class="button button--small"
+          type="button"
+          id="savings-adjustment-add"
+          [hidden]="adjustments() === null"
+          (click)="openAdjustment(null)"
+        >
+          <svg class="icon icon--sm" appIcon="plus"></svg>
+          Añadir
+        </button>
+      </div>
+      @let adjusted = adjustments();
+      <ul class="rows" id="savings-adjustments">
+        @if (adjusted !== null) {
+          @for (row of adjusted.rows; track row.adjustment.id) {
+            <li class="row">
+              <span
+                appBlob
+                [icon]="row.incoming ? 'arrow-in' : 'arrow-out'"
+                [tone]="row.incoming ? 'mint' : 'peach'"
+              ></span>
+              <span class="row__text"
+                ><span class="row__title">{{ row.adjustment.title }}</span
+                ><span class="row__meta">{{ row.meta }}</span></span
+              >
+              <span
+                class="row__amount privacy-amount"
+                [class.row__amount--in]="row.incoming"
+                >{{ row.value | signedMoney }}</span
+              >
+              <!-- Lápiz de la fila: el borrado está dentro de la ventana de edición. -->
+              <span class="row__actions"
+                ><button
+                  class="icon-btn"
+                  type="button"
+                  [attr.aria-label]="'Editar ' + row.adjustment.title"
+                  (click)="openAdjustment(row.adjustment.id)"
+                >
+                  <svg class="icon icon--sm" appIcon="edit"></svg></button
+              ></span>
+            </li>
+          }
+          <!-- La base va al final, como el punto de partida. -->
+          <li class="row">
+            <span appBlob icon="jar" tone="lilac"></span>
+            <span class="row__text"
+              ><span class="row__title">Ahorro inicial</span
+              ><span class="row__meta"
+                >Al empezar {{ adjusted.base.baseMonth | month }}</span
+              ></span
+            >
+            <span class="row__amount row__amount--in privacy-amount">{{
+              adjusted.base.baseCents | money
+            }}</span>
+            <span class="row__actions"
+              ><button
+                class="icon-btn"
+                type="button"
+                aria-label="Editar el ahorro inicial"
+                (click)="openBase()"
+              >
+                <svg class="icon icon--sm" appIcon="edit"></svg></button
+            ></span>
+          </li>
+        }
+      </ul>
+      <!-- Solo sin ahorro inicial: con él, la lista ya muestra al menos esa fila. -->
+      <p class="empty" id="savings-adjustments-empty" [hidden]="adjusted !== null">
+        Indica primero tu ahorro inicial. Después podrás apuntar regalos, herencias o
+        dinero que sacas del ahorro.
+      </p>
+    </section>
+  </div>
+</div>
+
+<!-- Ahorro: entrada o salida del ahorro -->
+<dialog
+  #adjustmentDialog
+  class="dialog expense-dialog"
+  id="savings-adjustment-dialog"
+  aria-labelledby="savings-adjustment-title"
+  appBackdropClose
+>
+  <span class="dialog__handle" aria-hidden="true"></span>
+  <div class="dialog__head">
+    <div>
+      <h2 class="dialog__title" id="savings-adjustment-title">
+        {{
+          editingAdjustmentId() === null
+            ? "Entrada o salida del ahorro"
+            : "Editar entrada o salida"
+        }}
+      </h2>
+      <p class="dialog__sub">
+        Para el dinero que entra o sale del ahorro sin pasar por tus ingresos y gastos: un
+        regalo, una herencia, algo que sacas…
+      </p>
+    </div>
+    <button
+      class="icon-btn"
+      type="button"
+      aria-label="Cerrar diálogo de entrada o salida"
+      autofocus
+      (click)="adjustmentDialog.close()"
+    >
+      <svg class="icon" appIcon="close"></svg>
+    </button>
+  </div>
+  <p
+    class="form__error"
+    id="savings-adjustment-error"
+    role="alert"
+    [hidden]="adjustmentError() === ''"
+  >
+    {{ adjustmentError() }}
+  </p>
+  <form
+    class="form"
+    id="savings-adjustment-form"
+    [formGroup]="adjustmentForm"
+    (ngSubmit)="saveAdjustment()"
+  >
+    <div class="field">
+      <span class="field__label" id="savings-kind-label">¿Qué ha pasado?</span>
+      <div
+        class="category-picker"
+        id="savings-kind"
+        role="group"
+        aria-labelledby="savings-kind-label"
+      >
+        <button
+          class="category-chip"
+          type="button"
+          data-kind="in"
+          [attr.aria-pressed]="adjustmentKind() === 'in'"
+          (click)="adjustmentKind.set('in')"
+        >
+          <span appBlob icon="arrow-in" tone="mint"></span
+          ><span class="category-chip__label">Entra en el ahorro</span>
+        </button>
+        <button
+          class="category-chip"
+          type="button"
+          data-kind="out"
+          [attr.aria-pressed]="adjustmentKind() === 'out'"
+          (click)="adjustmentKind.set('out')"
+        >
+          <span appBlob icon="arrow-out" tone="peach"></span
+          ><span class="category-chip__label">Sale del ahorro</span>
+        </button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field__label" for="savings-adjustment-amount">Importe</label>
+      <div class="amount-input amount-input--big">
+        <input
+          class="field__input"
+          type="text"
+          id="savings-adjustment-amount"
+          name="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0,00"
+          required
+          formControlName="amount"
+        />
+        <span aria-hidden="true">€</span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field__label" for="savings-adjustment-name">Concepto</label>
+      <input
+        class="field__input"
+        type="text"
+        id="savings-adjustment-name"
+        name="title"
+        maxlength="60"
+        autocomplete="off"
+        placeholder="Regalo, herencia, arreglo del coche…"
+        required
+        formControlName="title"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="savings-adjustment-date">Fecha</label>
+      <input
+        class="field__input"
+        type="date"
+        id="savings-adjustment-date"
+        name="date"
+        required
+        formControlName="date"
+      />
+    </div>
+    <p class="hint" id="savings-adjustment-hint">
+      {{ adjustmentKind() === "in" ? "Se suma a" : "Se resta de" }} «Tienes ahorrado». No
+      cuenta como ingreso ni como gasto del mes.
+    </p>
+    <div class="button-group button-group--stretch">
+      <button class="button" type="submit" id="savings-adjustment-submit">
+        {{ editingAdjustmentId() === null ? "Apuntar" : "Guardar cambios" }}
+      </button>
+      <button
+        class="button button--danger"
+        type="button"
+        id="savings-adjustment-delete"
+        [hidden]="editingAdjustmentId() === null"
+        (click)="deleteAdjustment()"
+      >
+        Borrar
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Ahorro: ahorro inicial -->
+<dialog
+  #baseDialog
+  class="dialog expense-dialog"
+  id="savings-base-dialog"
+  aria-labelledby="savings-base-title"
+  appBackdropClose
+>
+  <span class="dialog__handle" aria-hidden="true"></span>
+  <div class="dialog__head">
+    <div>
+      <h2 class="dialog__title" id="savings-base-title">Ahorro inicial</h2>
+      <p class="dialog__sub">
+        Lo que tenías ahorrado al empezar un mes. Desde ese mes se suma lo que te sobra
+        cada mes.
+      </p>
+    </div>
+    <button
+      class="icon-btn"
+      type="button"
+      aria-label="Cerrar diálogo de ahorro inicial"
+      autofocus
+      (click)="baseDialog.close()"
+    >
+      <svg class="icon" appIcon="close"></svg>
+    </button>
+  </div>
+  <p
+    class="form__error"
+    id="savings-base-error"
+    role="alert"
+    [hidden]="baseError() === ''"
+  >
+    {{ baseError() }}
+  </p>
+  <form
+    class="form"
+    id="savings-base-form"
+    [formGroup]="baseForm"
+    (ngSubmit)="saveBase()"
+  >
+    <div class="field">
+      <label class="field__label" for="savings-base-amount">Tenía ahorrado</label>
+      <div class="amount-input amount-input--big">
+        <input
+          class="field__input"
+          type="text"
+          id="savings-base-amount"
+          name="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0,00"
+          required
+          formControlName="amount"
+        />
+        <span aria-hidden="true">€</span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field__label" for="savings-base-month">Al empezar el mes</label>
+      <input
+        class="field__input"
+        type="month"
+        id="savings-base-month"
+        name="month"
+        required
+        formControlName="month"
+      />
+    </div>
+    <p class="hint">
+      Los meses sin sueldo apuntado no suman: nunca se supone un ingreso.
+    </p>
+    <div class="button-group button-group--stretch">
+      <button class="button" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>

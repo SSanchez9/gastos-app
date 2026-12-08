@@ -1,0 +1,101 @@
+<div class="screen-heading">
+  <h1 class="screen-title" id="list-title">Movimientos</h1>
+  <p class="screen-sub">Lo que has gastado este mes, día a día.</p>
+</div>
+<div class="filters" id="filter-chips" role="group" aria-label="Filtrar por categoría">
+  @for (filter of filters(); track filter.id) {
+    <button
+      class="filter"
+      type="button"
+      [attr.data-filter]="filter.id"
+      [attr.aria-pressed]="store.categoryFilter() === filter.id"
+      (click)="setFilter(filter.id)"
+    >
+      {{ filter.name }}
+    </button>
+  }
+</div>
+<div class="aside-layout">
+  <section class="card" aria-label="Movimientos del mes por día">
+    <div id="expense-table-wrap" [hidden]="days().length === 0">
+      <div class="day-groups" id="expense-rows">
+        @for (day of days(); track day.date) {
+          <section class="day">
+            <h2 class="day__title">{{ day.date | dayHeading }}</h2>
+            <ul class="rows">
+              @for (expense of day.items; track expense.id) {
+                @let label = store.category(expense.category).name;
+                <li class="row">
+                  <span [appCategoryBlob]="expense.category"></span>
+                  <span class="row__text"
+                    ><span class="row__title">{{ expense.note || label }}</span
+                    ><span class="row__meta">{{
+                      expense.note ? label : "Sin nota"
+                    }}</span></span
+                  >
+                  <span class="row__amount privacy-amount"
+                    >−{{ expense.amountCents | money }}</span
+                  >
+                  <details class="row-menu">
+                    <summary
+                      class="icon-btn row-menu__toggle"
+                      [attr.aria-label]="'Opciones del ' + describe(expense)"
+                    >
+                      <svg class="icon icon--sm" appIcon="more"></svg>
+                    </summary>
+                    <div class="row-menu__items">
+                      <button
+                        class="row-menu__item"
+                        type="button"
+                        [attr.aria-label]="'Editar ' + describe(expense)"
+                        (click)="edit($event, expense)"
+                      >
+                        <svg class="icon icon--sm" appIcon="edit"></svg>Editar
+                      </button>
+                      <button
+                        class="row-menu__item row-menu__item--danger"
+                        type="button"
+                        [attr.aria-label]="'Eliminar ' + describe(expense)"
+                        (click)="remove($event, expense)"
+                      >
+                        <svg class="icon icon--sm" appIcon="trash"></svg>Eliminar
+                      </button>
+                    </div>
+                  </details>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </div>
+    <p class="empty" id="list-empty" [hidden]="days().length > 0">
+      {{
+        store.categoryFilter() === "all"
+          ? "No hay gastos en este mes."
+          : "No hay gastos de esta categoría en este mes."
+      }}
+    </p>
+  </section>
+  <div class="stack sticky">
+    <section class="band" aria-labelledby="movements-total-label">
+      <div class="band__item">
+        <span class="band__label" id="movements-total-label">{{ spentLabel() }}</span>
+        <strong
+          class="band__value band__value--main privacy-amount"
+          id="movements-total"
+          >{{ spentCents() | money }}</strong
+        >
+      </div>
+    </section>
+    <section class="card" aria-labelledby="movements-add-title">
+      <h2 class="section-title" id="movements-add-title">Apunta en un segundo</h2>
+      <p class="note">
+        Escribe el importe y una palabra, como «12 café» o «45 supermercado ayer».
+      </p>
+      <a class="button button--block" href="#/add" (click)="openNew($event)"
+        ><svg class="icon icon--sm" appIcon="plus"></svg>Añadir movimiento</a
+      >
+    </section>
+  </div>
+</div>

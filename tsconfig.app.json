@@ -1,0 +1,10 @@
+/* Configuración que usa `ng build`: solo el código de la app, sin los tests. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./out-tsc/app",
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

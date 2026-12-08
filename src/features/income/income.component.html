@@ -1,0 +1,194 @@
+<div class="screen-heading">
+  <button class="back-link" type="button" routerLink="/more">
+    <svg class="icon icon--sm" appIcon="back"></svg>Volver a Más
+  </button>
+  <div class="screen-heading__row">
+    <h1 class="screen-title" id="income-title">Ingresos</h1>
+    <span class="pill pill--soft" id="income-month-label">{{ monthLabel() }}</span>
+  </div>
+</div>
+<section class="screen" id="income-section">
+  <div class="band" aria-label="Total de ingresos del mes">
+    <div class="band__item">
+      <span class="band__label"
+        >Total de <span id="income-total-month">{{ totalMonth() }}</span></span
+      >
+      <strong class="band__value band__value--main privacy-amount" id="summary-income">{{
+        incomeCents() | money
+      }}</strong>
+    </div>
+    <span class="pill pill--accent band__end" id="income-entry-count">{{
+      countLabel()
+    }}</span>
+  </div>
+  <form
+    class="card form-row form-row--inline"
+    id="income-entry-form"
+    ngNativeValidate
+    [formGroup]="addForm"
+    (ngSubmit)="add()"
+  >
+    <div class="field">
+      <label class="field__label" for="income-entry-title">Título</label>
+      <input
+        class="field__input"
+        id="income-entry-title"
+        maxlength="80"
+        placeholder="Nómina, devolución…"
+        autocomplete="off"
+        required
+        formControlName="title"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="income-entry-amount">Importe (€)</label>
+      <input
+        class="field__input"
+        id="income-entry-amount"
+        inputmode="decimal"
+        placeholder="0,00"
+        autocomplete="off"
+        required
+        formControlName="amount"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="income-entry-date">Fecha</label>
+      <input
+        class="field__input"
+        id="income-entry-date"
+        type="date"
+        required
+        formControlName="date"
+      />
+    </div>
+    <button class="button" type="submit">Añadir</button>
+    <p
+      class="form__error"
+      id="income-entry-error"
+      role="alert"
+      [hidden]="addError() === ''"
+    >
+      {{ addError() }}
+    </p>
+  </form>
+
+  <section class="card" aria-labelledby="income-list-title">
+    <h2 class="section-title" id="income-list-title">Este mes</h2>
+    <ul class="rows" id="income-entry-list">
+      @for (row of rows(); track row.id) {
+        @let editing = editingId() === row.id;
+        <li class="row row--editable" [class.is-editing]="editing">
+          <span appBlob icon="arrow-in" tone="mint"></span>
+          <span class="row__text"
+            ><span class="row__title">{{ row.title }}</span
+            ><span class="row__meta">{{ row.dateLabel }}</span></span
+          >
+          <span class="row__amount row__amount--in privacy-amount"
+            >+{{ row.amountCents | money }}</span
+          >
+          <span class="row__actions">
+            <button
+              class="icon-btn"
+              type="button"
+              [id]="'income-edit-button-' + row.id"
+              [attr.aria-label]="'Editar ' + row.title"
+              (click)="startEdit(row)"
+            >
+              <svg class="icon icon--sm" appIcon="edit"></svg>
+            </button>
+            <button
+              class="icon-btn icon-btn--danger"
+              type="button"
+              [attr.aria-label]="'Eliminar ' + row.title"
+              (click)="remove(row)"
+            >
+              <svg class="icon icon--sm" appIcon="trash"></svg>
+            </button>
+          </span>
+          <!-- Formulario de edición dentro de la fila. -->
+          <div
+            class="inline-edit"
+            role="group"
+            [attr.aria-label]="'Editar ' + row.title"
+            [hidden]="!editing"
+            [formGroup]="editForm"
+          >
+            @if (editing) {
+              @if (!row.legacy) {
+                <div class="field">
+                  <label class="field__label" [for]="'income-edit-title-' + row.id"
+                    >Título</label
+                  >
+                  <input
+                    class="field__input"
+                    [id]="'income-edit-title-' + row.id"
+                    maxlength="80"
+                    required
+                    autocomplete="off"
+                    formControlName="title"
+                  />
+                </div>
+              }
+              <div class="field">
+                <label class="field__label" [for]="'income-edit-amount-' + row.id"
+                  >Importe (€)</label
+                >
+                <input
+                  class="field__input"
+                  [id]="'income-edit-amount-' + row.id"
+                  inputmode="decimal"
+                  required
+                  autocomplete="off"
+                  formControlName="amount"
+                />
+              </div>
+              @if (!row.legacy) {
+                <div class="field">
+                  <label class="field__label" [for]="'income-edit-date-' + row.id"
+                    >Fecha</label
+                  >
+                  <input
+                    class="field__input"
+                    type="date"
+                    [id]="'income-edit-date-' + row.id"
+                    required
+                    autocomplete="off"
+                    formControlName="date"
+                  />
+                </div>
+              }
+              <p class="form__error" role="alert" [hidden]="editError() === ''">
+                {{ editError() }}
+              </p>
+              <div class="button-group">
+                <button
+                  class="button button--small"
+                  type="button"
+                  [disabled]="saving()"
+                  (click)="save(row)"
+                >
+                  Guardar cambios
+                </button>
+                <button
+                  class="button button--ghost button--small"
+                  type="button"
+                  (click)="cancelEdit(row)"
+                >
+                  Cancelar
+                </button>
+              </div>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="empty" id="income-entry-empty" [hidden]="rows().length > 0">
+      No hay ingresos con título registrados este mes.
+    </p>
+    <p class="note">
+      El sueldo cambia cada mes: regístralo en el mes que corresponda para calcular tu
+      ahorro.
+    </p>
+  </section>
+</section>

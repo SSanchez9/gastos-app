@@ -1,0 +1,182 @@
+<span class="dialog__handle" aria-hidden="true"></span>
+<div class="dialog__head">
+  <div>
+    <h2 class="dialog__title" id="expense-form-title">
+      {{ editing() ? "Editar movimiento" : "Añadir movimiento" }}
+    </h2>
+    <p class="dialog__sub">
+      Se conservan la categoría y la fecha para que puedas añadir varios seguidos.
+    </p>
+  </div>
+  <button
+    class="icon-btn"
+    type="button"
+    id="expense-dialog-close"
+    aria-label="Cerrar diálogo de añadir movimiento"
+    autofocus
+    (click)="cancelEditing()"
+  >
+    <svg class="icon" appIcon="close"></svg>
+  </button>
+</div>
+<p class="form__error" id="expense-error" role="alert" [hidden]="error() === ''">
+  {{ error() }}
+</p>
+<div class="quick" id="quick-entry-panel" [hidden]="completeVisible()">
+  <label class="field__label" for="quick-entry-input">Apunta en un segundo</label>
+  <div class="quick__row">
+    <input
+      #quick
+      class="field__input"
+      id="quick-entry-input"
+      type="text"
+      autocomplete="off"
+      placeholder="12 café, 45 supermercado ayer"
+      aria-describedby="quick-entry-help"
+      [value]="quickText()"
+      (input)="onQuickInput(quick.value)"
+      (keydown.enter)="$event.preventDefault(); addQuickEntry()"
+    />
+    <button
+      class="button"
+      type="button"
+      id="quick-entry-submit"
+      (click)="addQuickEntry()"
+    >
+      Añadir
+    </button>
+  </div>
+  <ul
+    class="parsed"
+    id="quick-entry-preview"
+    aria-label="Lo que hemos detectado"
+    [hidden]="quickPreview() === null"
+  >
+    @if (quickPreview(); as preview) {
+      <li class="pill pill--surface">
+        <svg class="icon icon--sm" appIcon="wallet"></svg
+        ><span>{{ preview.amount }}</span>
+      </li>
+      <li class="pill pill--surface">
+        <svg class="icon icon--sm" [appIcon]="preview.icon"></svg
+        ><span>{{ preview.categoryName }}</span>
+      </li>
+      <li class="pill pill--surface">
+        <svg class="icon icon--sm" appIcon="calendar"></svg><span>{{ preview.day }}</span>
+      </li>
+    }
+  </ul>
+  <p class="hint" id="quick-entry-help">
+    Detectamos el importe, la fecha y una categoría aproximada. Revísalo antes de guardar.
+  </p>
+  <button
+    class="text-link quick__complete"
+    type="button"
+    id="show-complete-expense"
+    aria-controls="expense-form"
+    [attr.aria-expanded]="completeVisible()"
+    (click)="openCompleteForm()"
+  >
+    Añadir gasto completo
+    <svg class="icon icon--sm" appIcon="right"></svg>
+  </button>
+</div>
+<form
+  class="form"
+  id="expense-form"
+  ngNativeValidate
+  [formGroup]="form"
+  [hidden]="!completeVisible()"
+  (ngSubmit)="submit()"
+>
+  <div class="field">
+    <label class="field__label" for="expense-amount">Importe</label>
+    <div class="amount-input amount-input--big">
+      <input
+        #amount
+        class="field__input"
+        type="text"
+        id="expense-amount"
+        name="amount"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder="0,00"
+        required
+        formControlName="amount"
+      />
+      <span aria-hidden="true">€</span>
+    </div>
+  </div>
+  <div class="field">
+    <span class="field__label" id="expense-category-label">Categoría</span>
+    <div
+      class="category-picker"
+      id="expense-category-picker"
+      role="group"
+      aria-labelledby="expense-category-label"
+    >
+      @for (item of categories(); track item.id) {
+        <button
+          class="category-chip"
+          type="button"
+          [attr.data-category]="item.id"
+          [attr.aria-pressed]="category() === item.id"
+          (click)="selectCategory(item.id)"
+        >
+          <span [appCategoryBlob]="item.id"></span
+          ><span class="category-chip__label">{{ item.name }}</span>
+        </button>
+      }
+    </div>
+    <a class="text-link field__link" routerLink="/categories">Gestionar categorías</a>
+  </div>
+  <div class="form-row form-row--2">
+    <div class="field">
+      <label class="field__label" for="expense-date">Fecha</label>
+      <input
+        class="field__input"
+        type="date"
+        id="expense-date"
+        name="date"
+        required
+        formControlName="date"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="expense-wallet">Cartera</label
+      ><select class="field__input" id="expense-wallet" formControlName="wallet">
+        <option value="">Sin asignar</option>
+        @for (wallet of wallets(); track wallet.id) {
+          <option [value]="wallet.id">{{ wallet.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label class="field__label" for="expense-note">Nota (opcional)</label>
+    <input
+      class="field__input"
+      type="text"
+      id="expense-note"
+      name="note"
+      maxlength="120"
+      autocomplete="off"
+      placeholder="Añade un detalle"
+      formControlName="note"
+    />
+  </div>
+  <div class="button-group button-group--stretch">
+    <button class="button" type="submit" id="expense-submit" [disabled]="submitting()">
+      {{ editing() ? "Guardar cambios" : "Añadir" }}
+    </button>
+    <button
+      class="button button--ghost"
+      type="button"
+      id="expense-cancel"
+      [hidden]="!editing()"
+      (click)="cancelEditing()"
+    >
+      Cancelar
+    </button>
+  </div>
+</form>

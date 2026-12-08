@@ -1,0 +1,148 @@
+<div class="screen-heading">
+  <h1 class="screen-title" id="more-title" tabindex="-1">Más</h1>
+  <p class="screen-sub">Tu dinero, tus planes y tu cuenta.</p>
+</div>
+<div class="more narrow">
+  <section class="menu-group" aria-labelledby="more-money-title">
+    <h2 class="menu-group__title" id="more-money-title">Tu dinero</h2>
+    <nav class="menu" aria-labelledby="more-money-title">
+      <a class="menu__item menu__item--mobile" routerLink="/analysis"
+        ><span appBlob icon="chart" tone="lilac"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Análisis</span
+          ><span class="menu__meta">Reparto del sueldo y últimos meses</span></span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+      <a class="menu__item" routerLink="/income"
+        ><span appBlob icon="arrow-in" tone="mint"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Ingresos</span
+          ><span class="menu__meta">Ingresos mensuales y con título</span></span
+        ><span class="menu__state privacy-amount" id="more-income-state">{{
+          incomeState()
+        }}</span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+      <a class="menu__item" routerLink="/recurring"
+        ><span appBlob icon="repeat" tone="sky"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Gastos fijos</span
+          ><span class="menu__meta">Pagos recurrentes</span></span
+        ><span class="menu__state privacy-amount" id="more-recurring-state">{{
+          recurringState()
+        }}</span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+      <a class="menu__item" routerLink="/wallets"
+        ><span appBlob icon="wallet" tone="peach"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Carteras</span
+          ><span class="menu__meta">Saldos y traspasos</span></span
+        ><span class="menu__state" id="more-wallets-state">{{ walletsState() }}</span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+      <a class="menu__item" routerLink="/categories"
+        ><span appBlob icon="tag" tone="lilac"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Categorías</span
+          ><span class="menu__meta">Añade o borra tus categorías</span></span
+        ><span class="menu__state" id="more-categories-state">{{
+          categoriesState()
+        }}</span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+    </nav>
+  </section>
+
+  <section class="menu-group" aria-labelledby="more-plan-title">
+    <h2 class="menu-group__title" id="more-plan-title">Planifica</h2>
+    <nav class="menu" aria-labelledby="more-plan-title">
+      <a class="menu__item" routerLink="/goals"
+        ><span appBlob icon="jar" tone="mint"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Metas de ahorro</span
+          ><span class="menu__meta">Objetivos y aportaciones</span></span
+        ><span class="menu__state" id="more-goals-state">{{ goalsState() }}</span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+      <a class="menu__item" routerLink="/budget"
+        ><span appBlob icon="gauge" tone="lilac"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Presupuestos</span
+          ><span class="menu__meta">Límites mensuales</span></span
+        ><span class="menu__state privacy-amount" id="more-budget-state">{{
+          budgetState()
+        }}</span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+    </nav>
+  </section>
+
+  <section class="menu-group" aria-labelledby="more-data-title">
+    <h2 class="menu-group__title" id="more-data-title">Tus datos</h2>
+    <nav class="menu" aria-labelledby="more-data-title">
+      <a class="menu__item" routerLink="/backups"
+        ><span appBlob icon="download" tone="neutral"></span
+        ><span class="menu__text"
+          ><span class="menu__title">Copias de seguridad</span
+          ><span class="menu__meta">Exportar e importar JSON y CSV</span></span
+        ><svg class="icon menu__chev" appIcon="right"></svg
+      ></a>
+    </nav>
+  </section>
+
+  <section class="menu-group" aria-labelledby="more-account-title">
+    <h2 class="menu-group__title" id="more-account-title">Tu cuenta</h2>
+    <div class="card account">
+      <span class="avatar" aria-hidden="true"
+        ><svg class="icon" appIcon="user"></svg
+      ></span>
+      <span class="menu__text"
+        ><span class="menu__title account__email" id="session-email">{{ email() }}</span
+        ><span class="menu__meta">Sesión iniciada con Google</span></span
+      >
+      <button
+        class="button button--ghost button--small"
+        type="button"
+        id="sign-out"
+        (click)="signOut()"
+      >
+        <svg class="icon icon--sm" appIcon="logout"></svg>Cerrar sesión
+      </button>
+    </div>
+    <div class="card account">
+      <span appBlob icon="sun" tone="lilac"></span>
+      <span class="menu__text"
+        ><span class="menu__title">Apariencia</span
+        ><span class="menu__meta">Más cómodo de noche</span></span
+      >
+      <!-- El texto siempre dice «Modo oscuro»; el estado lo dan aria-pressed y la marca ✓. -->
+      <button
+        class="button button--ghost button--small theme-toggle"
+        type="button"
+        id="theme-toggle"
+        [attr.aria-pressed]="theme.theme() === 'dark'"
+        (click)="theme.toggle()"
+      >
+        <svg class="icon icon--sm" appIcon="check"></svg>
+        Modo oscuro
+      </button>
+    </div>
+    <div class="card account" id="install-card" [hidden]="!pwa.installVisible()">
+      <span appBlob icon="download" tone="peach"></span>
+      <span class="menu__text"
+        ><span class="menu__title">Instalar Tarro</span
+        ><span class="menu__meta" id="install-hint">{{ pwa.installHint() }}</span></span
+      >
+      <button
+        class="button button--small"
+        type="button"
+        id="install-app"
+        [hidden]="!pwa.installButtonVisible()"
+        (click)="pwa.install()"
+      >
+        Instalar
+      </button>
+    </div>
+  </section>
+</div>

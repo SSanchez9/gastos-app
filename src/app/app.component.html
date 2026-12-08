@@ -1,0 +1,149 @@
+@if (sessions.signedIn()) {
+  <!-- Aplicación (solo con sesión iniciada) -->
+  <div id="app-shell" class="app-shell" [attr.data-sync]="store.sync().status">
+    <a class="skip-link" href="#contenido" (click)="skipToContent($event)"
+      >Saltar al contenido</a
+    >
+
+    <aside class="sidebar" aria-label="Navegación principal">
+      <a class="brand" routerLink="/home" aria-label="Tarro, inicio"
+        ><svg class="brand__mark" appIcon="tarro"></svg
+        ><span class="brand__name" translate="no">Tarro</span></a
+      >
+      <nav class="sidebar__nav" aria-label="Secciones principales">
+        <a class="nav-add" href="#/add" (click)="openNewExpense($event)"
+          ><svg class="icon" appIcon="plus"></svg><span>Añadir movimiento</span></a
+        >
+        @for (link of desktopLinks; track link.target) {
+          <a
+            class="nav-link"
+            [routerLink]="'/' + link.target"
+            [class.nav-link--active]="desktopNav() === link.target"
+            [attr.aria-current]="desktopNav() === link.target ? 'page' : null"
+            ><svg class="icon" [appIcon]="link.icon"></svg
+            ><span>{{ link.label }}</span></a
+          >
+        }
+      </nav>
+    </aside>
+
+    <header class="app-header">
+      <a class="brand brand--mobile" routerLink="/home" aria-label="Tarro, inicio"
+        ><svg class="brand__mark" appIcon="tarro"></svg
+        ><span class="brand__name" translate="no">Tarro</span></a
+      >
+      <time class="visually-hidden" id="current-date" [attr.datetime]="today">{{
+        todayLabel
+      }}</time>
+      <div class="month-control" role="group" aria-label="Mes seleccionado">
+        <button
+          class="round-btn"
+          type="button"
+          id="month-prev"
+          aria-label="Mes anterior"
+          (click)="changeMonth(-1)"
+        >
+          <svg class="icon" appIcon="left"></svg>
+        </button>
+        <label class="month-control__field" for="month-select">
+          <span class="visually-hidden">Mes seleccionado</span>
+          <input
+            #monthInput
+            class="month-control__input"
+            type="month"
+            id="month-select"
+            name="month"
+            [value]="store.month()"
+            (change)="onMonthInput(monthInput.value)"
+          />
+        </label>
+        <button
+          class="round-btn"
+          type="button"
+          id="month-next"
+          aria-label="Mes siguiente"
+          (click)="changeMonth(1)"
+        >
+          <svg class="icon" appIcon="right"></svg>
+        </button>
+      </div>
+      <button
+        class="round-btn round-btn--raised amount-toggle"
+        type="button"
+        id="hide-amounts"
+        aria-label="Ocultar importes"
+        [attr.aria-pressed]="amountsHidden()"
+        (click)="toggleAmounts()"
+      >
+        <svg class="icon amount-toggle__on" appIcon="eye"></svg>
+        <svg class="icon amount-toggle__off" appIcon="eye-off"></svg>
+      </button>
+    </header>
+
+    <div appSyncBanner></div>
+
+    <main
+      #main
+      class="app-main app-screens"
+      id="contenido"
+      tabindex="-1"
+      [attr.aria-busy]="store.sync().status === 'loading'"
+    >
+      <router-outlet />
+    </main>
+
+    <!-- Añadir o editar movimiento -->
+    <dialog appExpenseDialog></dialog>
+
+    <nav class="mobile-nav" aria-label="Navegación principal">
+      @for (link of mobileLinks; track link.target) {
+        @if (link.target === "add") {
+          <a
+            class="mobile-nav__add"
+            href="#/add"
+            aria-label="Añadir movimiento"
+            (click)="openNewExpense($event)"
+            ><svg class="icon" appIcon="plus"></svg
+          ></a>
+        } @else {
+          <a
+            class="mobile-nav__link"
+            [routerLink]="'/' + link.target"
+            [class.mobile-nav__link--active]="mobileNav() === link.target"
+            [attr.aria-current]="mobileNav() === link.target ? 'page' : null"
+            ><svg class="icon" [appIcon]="link.icon"></svg
+            ><span>{{ link.label }}</span></a
+          >
+        }
+      }
+    </nav>
+
+    <p appToast></p>
+  </div>
+} @else {
+  <!-- Pantalla de acceso -->
+  <main appLogin></main>
+}
+
+<!-- Aviso de nueva versión (fuera de la app para verse también en el acceso) -->
+<div class="update-bar" id="update-bar" role="status" [hidden]="!pwa.updateReady()">
+  <svg class="icon" appIcon="download"></svg>
+  <span class="update-bar__text">Hay una versión nueva de Tarro.</span>
+  <button
+    class="button button--small"
+    type="button"
+    id="update-apply"
+    (click)="pwa.applyUpdate()"
+  >
+    Actualizar
+  </button>
+  <button
+    class="icon-btn update-bar__close"
+    type="button"
+    id="update-dismiss"
+    aria-label="Más tarde"
+    (click)="pwa.dismissUpdate()"
+  >
+    <svg class="icon icon--sm" appIcon="close"></svg>
+  </button>
+</div>

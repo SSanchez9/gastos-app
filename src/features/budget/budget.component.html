@@ -1,0 +1,69 @@
+<div class="screen-heading">
+  <button class="back-link" type="button" routerLink="/more">
+    <svg class="icon icon--sm" appIcon="back"></svg>Volver a Más
+  </button>
+  <h1 class="screen-title" id="budget-title">Presupuesto mensual</h1>
+  <p class="screen-sub">Fija un límite de gasto para el mes y sigue cuánto te queda.</p>
+</div>
+<div class="screen narrow">
+  <section class="card budget-card" aria-label="Estado del presupuesto">
+    <div
+      class="ring ring--lg"
+      id="budget-ring"
+      role="progressbar"
+      aria-label="Presupuesto utilizado"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [class]="ring()?.levelClass ?? ''"
+      [style.--v]="ring()?.usedPct ?? 0"
+      [attr.aria-valuenow]="ring()?.rounded ?? null"
+      [attr.aria-valuetext]="ring()?.valueText ?? null"
+      [hidden]="ring() === null"
+    >
+      <span class="ring__value" id="budget-ring-label" aria-hidden="true">{{
+        ring() === null ? "" : (ring()?.rounded | pct)
+      }}</span>
+    </div>
+    <div class="budget-card__text">
+      <p class="budget-card__progress" id="budget-progress">{{ progress() }}</p>
+      <p class="note" id="budget-daily" [hidden]="!ring()?.daily">{{ ring()?.daily }}</p>
+    </div>
+  </section>
+  <form
+    class="card form"
+    id="budget-form"
+    ngNativeValidate
+    (submit)="$event.preventDefault(); save()"
+  >
+    <div class="field">
+      <label class="field__label" for="budget-amount">Límite de gasto (€)</label>
+      <div class="amount-input">
+        <input
+          class="field__input"
+          id="budget-amount"
+          inputmode="decimal"
+          placeholder="1.200,00"
+          autocomplete="off"
+          required
+          [formControl]="amount"
+        />
+        <span aria-hidden="true">€</span>
+      </div>
+    </div>
+    <div class="button-group">
+      <button class="button" type="submit">Guardar límite</button
+      ><button
+        class="button button--ghost"
+        type="button"
+        id="budget-clear"
+        [hidden]="budget() === null"
+        (click)="clear()"
+      >
+        Quitar
+      </button>
+    </div>
+    <p class="form__error" id="budget-error" role="alert" [hidden]="error() === ''">
+      {{ error() }}
+    </p>
+  </form>
+</div>
