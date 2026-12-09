@@ -1,0 +1,115 @@
+<div class="screen-heading">
+  <button class="back-link" type="button" routerLink="/more">
+    <svg class="icon icon--sm" appIcon="back"></svg>Volver a Más
+  </button>
+  <h1 class="screen-title" id="goals-title">Metas de ahorro</h1>
+  <p class="screen-sub">Ponte un objetivo y ve apartando dinero para él.</p>
+</div>
+<div class="aside-layout">
+  <section class="stack" aria-label="Tus metas">
+    <ul class="tile-grid" id="goals-list">
+      @for (item of goals(); track item.goal.id) {
+        <li class="tile">
+          <div class="tile__top">
+            <div
+              class="jar jar--tile"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="'Progreso de ' + item.goal.name"
+              [attr.aria-valuenow]="item.rounded"
+              [style.--v]="item.progress"
+            >
+              <span class="jar__fill"></span
+              ><span class="jar__pct" aria-hidden="true">{{ item.pct }}</span>
+            </div>
+            @if (item.done) {
+              <span appStatusPill="ok" text="Meta cumplida"></span>
+            }
+          </div>
+          <h2 class="tile__title">{{ item.goal.name }}</h2>
+          <p class="tile__value">
+            <span class="privacy-amount">{{ item.goal.savedCents | money }}</span
+            ><span class="tile__of"> de </span
+            ><span class="tile__of privacy-amount">{{
+              item.goal.targetCents | money
+            }}</span>
+          </p>
+          <p class="tile__text">{{ item.history }}</p>
+          @if (item.goal.dueDate) {
+            <p class="tile__text">Fecha objetivo: {{ item.goal.dueDate | shortDate }}</p>
+          }
+          <div class="goal-controls">
+            <input
+              #contribution
+              class="field__input"
+              inputmode="decimal"
+              placeholder="Aportar €"
+              autocomplete="off"
+              [attr.aria-label]="'Aportación a ' + item.goal.name"
+            />
+            <button
+              class="button button--small"
+              type="button"
+              (click)="contribute(item.goal.id, contribution)"
+            >
+              Añadir ahorro
+            </button>
+            <button
+              class="icon-btn icon-btn--danger"
+              type="button"
+              [attr.aria-label]="'Eliminar la meta ' + item.goal.name"
+              (click)="remove(item.goal.id)"
+            >
+              <svg class="icon icon--sm" appIcon="trash"></svg>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="empty card" id="goals-empty" [hidden]="goals().length > 0">
+      Crea una meta para empezar a ahorrar.
+    </p>
+  </section>
+  <form
+    class="card form sticky"
+    id="goal-form"
+    ngNativeValidate
+    [formGroup]="form"
+    (ngSubmit)="add()"
+  >
+    <h2 class="section-title">Nueva meta</h2>
+    <div class="field">
+      <label class="field__label" for="goal-name">¿Para qué estás ahorrando?</label
+      ><input
+        class="field__input"
+        id="goal-name"
+        maxlength="60"
+        placeholder="Viaje, colchón…"
+        autocomplete="off"
+        required
+        formControlName="name"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="goal-target">Objetivo (€)</label
+      ><input
+        class="field__input"
+        id="goal-target"
+        inputmode="decimal"
+        placeholder="1.000,00"
+        autocomplete="off"
+        required
+        formControlName="target"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="goal-date">Fecha objetivo (opcional)</label
+      ><input class="field__input" id="goal-date" type="date" formControlName="date" />
+    </div>
+    <button class="button button--block" type="submit">Crear meta</button>
+    <p class="form__error" id="goal-error" role="alert" [hidden]="error() === ''">
+      {{ error() }}
+    </p>
+  </form>
+</div>

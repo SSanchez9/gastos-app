@@ -28,3 +28,6 @@ gastos-app-gastos-*.csv
 
 # Notas locales de aprendizaje de VibeWise
 .vibe-wise/
+
+# Caché de compilación de Angular
+.angular/

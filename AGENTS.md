@@ -6,43 +6,47 @@ Idioma de la interfaz y de los textos de usuario: español (España). Importes c
 
 ## Stack y comandos
 
-- HTML semántico, CSS moderno y TypeScript en modo estricto, empaquetados con Vite.
-- Sin frameworks de interfaz. No añadas dependencias sin pedirlo antes.
+- Angular 22 (componentes standalone, sin zone.js, signals y control de flujo `@if`/`@for`), HTML semántico, CSS moderno y TypeScript en modo estricto (`strictTemplates`). Compila `@angular/build` (`angular.json`).
+- No añadas más dependencias sin pedirlo antes (ni librerías de componentes como Angular Material: los estilos son propios).
 - Firebase Authentication y Cloud Firestore para sesión y persistencia principal.
-- PWA con `vite-plugin-pwa` (dependencia de desarrollo): el manifiesto y el service worker se configuran en `vite.config.ts`.
+- PWA con `@angular/service-worker`: el service worker se configura en `ngsw-config.json` y el manifiesto está en `public/manifest.webmanifest`.
 - Fuente Rubik alojada en `src/assets/fonts/` (licencia OFL); no se cargan fuentes de terceros.
-- Vitest, ESLint y Prettier para calidad de código.
+- Tests con `ng test` (builder `@angular/build:unit-test`, que usa Vitest, `jsdom` y `TestBed`), ESLint con angular-eslint (también reglas de accesibilidad en plantillas) y Prettier para calidad de código.
 
 Comandos habituales:
 
-- `npm run dev`: servidor local.
-- `npm run build`: comprobación de tipos y compilación de producción.
+- `npm run dev`: servidor local (`ng serve`).
+- `npm run build`: compilación de producción (`ng build`, con comprobación de tipos de las plantillas).
+- `npm run typecheck`: `tsc --noEmit` sobre el código y los tests.
 - `npm run lint`: reglas de ESLint.
 - `npm run format:check`: comprueba el formato.
-- `npm test`: ejecuta Vitest.
-- `npm run check`: ejecuta tipos, lint, formato y tests.
+- `npm test`: ejecuta los tests con `ng test --watch=false` (desde `C:\` en mayúscula en Windows). `npm run test:watch` los repite al guardar.
+- `npm run check`: ejecuta tipos, compilación, lint, formato y tests.
 
 ## Arquitectura y persistencia
 
 - `src/core/types.ts` es la fuente común de los tipos del modelo de datos.
-- `src/core/store.ts` es el almacén: mantiene el estado de la aplicación, valida cuándo se puede escribir (`requireWritable`) y coordina la sincronización. Solo él cambia el estado (`publish` es privado); las funcionalidades leen con `getState` y escriben con sus acciones.
-- El acceso a Firestore se implementa en `src/firebase/repository.ts`. Mantén fuera de los componentes las lecturas y escrituras directas de Firestore.
+- Todo lo que tiene estado o habla con Firebase es un servicio inyectable (`@Injectable({ providedIn: "root" })`) y se pide con `inject()`. La lógica sin estado (cálculos, validación, formato, mappers, copias…) sigue en funciones puras.
+- `src/core/store.service.ts` (`StoreService`) es el almacén: guarda el estado en un signal y lo expone como signals de solo lectura (`state`, `data`, `sync`, `month`, `categoryFilter`, `ready`, `categories`), valida cuándo se puede escribir (`requireWritable`), guarda los ajustes (`saveFinancialSettings`) y coordina la sincronización. Solo él cambia el estado (`publish` es privado).
+- El acceso a Firestore se implementa en `src/firebase/repository.service.ts` (`RepositoryService`). Mantén fuera de los componentes las lecturas y escrituras directas de Firestore.
+- `src/firebase/firebase.providers.ts` define los tokens `FIREBASE_APP`, `FIREBASE_AUTH` y `FIRESTORE`: cada instancia se crea la primera vez que se pide, y en los tests se sustituye con `{ provide: FIRESTORE, useValue: … }`.
 - `src/firebase/paths.ts` define las rutas de Firestore; `mappers.ts` convierte y valida documentos; `diff.ts` calcula cambios para importar copias.
 - Los movimientos y los ingresos mensuales se guardan bajo `users/{uid}/expenses` y `users/{uid}/monthlyIncomes`. Los presupuestos, metas, gastos fijos, carteras, traspasos, categorías y ahorro se guardan en `users/{uid}/finance/settings`.
-- `src/firebase/auth.ts` gestiona el acceso con Google; `src/core/session.ts` representa la sesión en la aplicación.
+- `src/firebase/auth.service.ts` (`AuthService`) gestiona el acceso con Google; `src/core/session.service.ts` (`SessionService`) representa la sesión en la aplicación como signal.
 - `src/firebase/config.ts` contiene la configuración cliente de Firebase. La clave web de Firebase no sustituye las reglas de seguridad: los datos deben protegerse en Firestore Rules y limitarse al usuario autenticado correspondiente.
-- El inicio de sesión abre Google mediante popup. `watchAuthState` actualiza `session.ts`; cuando hay usuario, `main.ts` inicia `store.startSync(uid)`. Al cerrar sesión se detienen las escuchas y se limpia el estado en memoria.
-- `store.startSync` espera las tres suscripciones de `repository.ts` (gastos, ingresos mensuales y ajustes financieros) antes de marcar los datos como listos. Los cambios remotos vuelven a renderizar la interfaz.
-- Las escrituras pasan por las acciones de cada funcionalidad (`src/features/<nombre>/<nombre>.actions.ts`), que comprueban sesión, carga completa y conexión con `requireWritable` del almacén y guardan con `saveFinancialSettings` (para `finance/settings`) o con `repository.ts`. Las pantallas nunca llaman a `repository.ts` directamente. Presenta errores de Firebase traducidos y permite reintentar la carga.
+- El inicio de sesión abre Google mediante popup. `SessionService.watch()` escucha `watchAuthState`; cuando hay usuario, `app.component.ts` inicia `store.startSync(uid)` desde un `effect`. Al cerrar sesión se detienen las escuchas y se limpia el estado en memoria.
+- `store.startSync` espera las tres suscripciones de `RepositoryService` (gastos, ingresos mensuales y ajustes financieros) antes de marcar los datos como listos. Los cambios remotos llegan a `StoreService` y los signals vuelven a pintar solo lo que cambia.
+- Las escrituras pasan por el servicio de cada funcionalidad (`src/features/<nombre>/<nombre>.service.ts`: `IncomeService`, `MovementsService`…), que comprueba sesión, carga completa y conexión con `store.requireWritable()` y guarda con `store.saveFinancialSettings()` (para `finance/settings`) o con `RepositoryService`. Los componentes nunca usan `RepositoryService` directamente. Presenta errores de Firebase traducidos y permite reintentar la carga.
 - Categorías: cada persona tiene su lista en el campo opcional `categories` de `finance/settings`. Las de siempre conservan su clave (`supermercado`, `otros`…) y las creadas usan `cat-<id>`. Si falta la lista (datos y copias anteriores), `src/core/categories.ts` la calcula sin escribir nada: Social, Otros, Casa y Personal más las de siempre que ya se hayan usado. Al borrar una categoría, sus movimientos y gastos fijos pasan a «Otros» tras avisar a la persona; «Otros» solo se puede borrar sin movimientos y se vuelve a crear si hace falta. Icono y color se asignan solos.
 - Ahorro: el campo opcional `savings` de `finance/settings` guarda el ahorro base (lo que se tenía al empezar `baseMonth`) y los ajustes (dinero que entra o sale del ahorro sin pasar por ingresos ni gastos). `src/features/savings/savings.ts` calcula el total hasta el mes elegido: base + (ingresos − gastos) de cada mes desde la base + ajustes. Los meses sin sueldo no suman y se avisan; lo que sobra en el mes en curso (el último con sueldo apuntado) no se suma hasta que se apunta el sueldo siguiente, aunque sus ajustes sí cuentan; los ajustes anteriores a la base no cuentan. Sin `savings`, la pantalla pide el ahorro base.
 - La aplicación requiere conexión para escribir. No presupongas persistencia offline en disco: el cliente de Firestore usa memoria.
-- PWA: el service worker solo guarda la «carcasa» de cada versión (HTML, JS, CSS, fuente e iconos) para abrir la app sin conexión. No añadas reglas que guarden en caché peticiones a Firebase, Google Auth o Firestore. Sin datos cargados, `sync-ui.ts` muestra un aviso en lugar de estados vacíos.
-- El service worker se registra en `main.ts` en modo «prompt»: una versión nueva no se activa sola, se muestra la barra «Hay una versión nueva» (`#update-bar`). La tarjeta «Instalar Tarro» (`#install-card`, en `features/more/more.screen.ts`) usa `beforeinstallprompt` y, en iPhone, explica cómo añadirla desde Safari.
+- PWA: el service worker solo guarda la «carcasa» de cada versión (HTML, JS, CSS, fuente e iconos) para abrir la app sin conexión. No añadas reglas que guarden en caché peticiones a Firebase, Google Auth o Firestore. Sin datos cargados, `sync-banner.component.ts` muestra un aviso en lugar de estados vacíos.
+- El service worker (`ngsw-worker.js`) se registra con `provideServiceWorker` en `app/app.config.ts`, solo en producción. Una versión nueva no se activa sola: `shared/pwa.service.ts` escucha `SwUpdate` y se muestra la barra «Hay una versión nueva» (`#update-bar`). La tarjeta «Instalar Tarro» (`#install-card`, en `features/more/more.component.html`) usa `beforeinstallprompt` y, en iPhone, explica cómo añadirla desde Safari.
+- `public/sw.js` es un service worker que se borra a sí mismo: sustituye al de Workbox de la versión con Vite en los móviles que ya tenían la app instalada, limpia sus cachés y se da de baja. No lo borres mientras pueda quedar alguien con la versión antigua.
 - Los iconos de la app están en `public/` y se generan a partir de `favicon.svg` (con esquinas) e `icon-maskable.svg` (fondo completo). Si cambias el icono, regenera todos los PNG con los mismos nombres.
 - El acceso con Google usa popup a propósito: la app y `authDomain` están en dominios distintos, y la redirección falla en navegadores que aíslan el almacenamiento de terceros.
 - `src/core/storage.ts` solo lee datos heredados de `localStorage` para ofrecer su importación a Firestore. No añadas ahí una segunda fuente de persistencia para datos nuevos.
-- Las copias JSON y CSV se gestionan en `src/features/backup/` (`backup.screen.ts` e `io.ts`). Los archivos importados y los documentos recibidos de Firestore deben validarse antes de incorporarlos al estado.
+- Las copias JSON y CSV se gestionan en `src/features/backup/` (`backup.component.ts` e `io.ts`). Los archivos importados y los documentos recibidos de Firestore deben validarse antes de incorporarlos al estado.
 - Los campos financieros añadidos de forma compatible pueden ser opcionales en copias antiguas. Si un cambio rompe el formato existente, aumenta la versión del esquema y añade una migración explícita; no descartes datos antiguos silenciosamente.
 - No subas secretos ni claves privadas al repositorio.
 
@@ -67,7 +71,7 @@ La base de datos de producción (Firestore, `users/{uid}/...`) contiene datos re
 - Guarda importes como enteros en céntimos. Convierte a euros solo al mostrar o leer valores de formularios.
 - El sueldo es variable y se guarda por mes en `income.byMonth`; no hay un sueldo por defecto. Si falta el sueldo de un mes, el ahorro de ese mes es `null` y la interfaz muestra "—" o un estado vacío claro. Nunca se asume un valor.
 - Mantén `calc.ts` y `format.ts` como módulos puros, sin acceso al DOM ni a Firebase. El formateo de importes, fechas y porcentajes solo ocurre en `format.ts`.
-- Conserva `core/store.ts` como única vía para cambiar el estado y las acciones de cada funcionalidad como vía para escribir. La interfaz debe reflejar los cambios recibidos por la suscripción de Firestore.
+- Conserva `StoreService` como única vía para cambiar el estado y el servicio de cada funcionalidad como vía para escribir. La interfaz debe reflejar los cambios recibidos por la suscripción de Firestore.
 - No permitas escrituras antes de que termine la carga inicial, sin sesión o sin conexión; presenta errores de sincronización con una acción clara para recuperarse.
 - Los traspasos entre carteras no cuentan como gasto ni como ingreso. Los gastos asignados a una cartera deben actualizar su saldo derivado.
 - Al combinar copias, conserva los datos actuales ante conflictos según las reglas de `io.ts`; al reemplazar, informa qué datos se eliminarán.
@@ -75,7 +79,7 @@ La base de datos de producción (Firestore, `users/{uid}/...`) contiene datos re
 
 ## Secciones de la aplicación
 
-La interfaz principal se define en `index.html`. Cada pantalla tiene su `*.screen.ts` en `src/features/`, con `render…` (pinta los datos) y `mount…` (conecta sus eventos); `main.ts` arranca la app, llama a todos los `render…` en cada cambio de estado y gestiona la navegación, el selector de mes y la PWA. Mantén consistentes los destinos de navegación, los títulos accesibles y los identificadores usados por el código.
+`src/index.html` tiene la cabecera, el script del tema y el sprite de iconos; el resto lo pinta Angular dentro de `<app-root>`. `app.component.html` es la carcasa (acceso, navegación, cabecera con el mes, aviso de sincronización, diálogo de movimiento, barra de actualización y aviso emergente) y cada pantalla es un componente de `src/features/` cargado por el router (`app/app.routes.ts`, con `withHashLocation()`: las direcciones son `#/movements`, `#/savings`…). Cada ruta lleva su `title` y en `data.nav` la entrada de navegación que se marca. Los componentes usan selector de atributo (`section[appHome]`, `dialog[appExpenseDialog]`…) para no añadir elementos envolventes: así el DOM y los estilos son los mismos que antes. Mantén consistentes los destinos de navegación, los títulos accesibles y los identificadores usados por el código.
 
 - Acceso con Google, visible cuando no hay una sesión activa.
 - Navegación lateral en escritorio (Inicio, Movimientos, Análisis, Ahorro y Más) y barra inferior en móvil (Inicio, Movimientos, Ahorro y Más; Análisis se abre desde Más), con una acción destacada para añadir.
@@ -90,12 +94,13 @@ La interfaz principal se define en `index.html`. Cada pantalla tiene su `*.scree
 
 ## Flujo de trabajo para cambios
 
-- Nombres en cada funcionalidad (`src/features/<nombre>/`): `<nombre>.ts` para la lógica pura (sin DOM ni Firebase), `<nombre>.actions.ts` para las escrituras (validar y guardar mediante el almacén) y `<nombre>.screen.ts` para pintar la pantalla y conectar sus eventos. Las piezas de `core/` y `shared/` van sin sufijo. `core/` y `shared/` no importan nada de `features/`. Una funcionalidad puede usar la lógica pura de otra (`../recurring/recurring`), pero no sus pantallas ni sus acciones.
+- Nombres en cada funcionalidad (`src/features/<nombre>/`): `<nombre>.ts` para la lógica pura (sin DOM ni Firebase), `<nombre>.service.ts` para las escrituras (servicio inyectable que valida y guarda mediante `StoreService`) y `<nombre>.component.ts` + `<nombre>.component.html` para la pantalla (standalone, `ChangeDetectionStrategy.OnPush`, estado local con `signal`/`computed`, formularios con Reactive Forms). Los demás servicios también van en `*.service.ts`, las directivas en `*.directive.ts` y los pipes en `format.pipes.ts`. Las piezas puras de `core/` y `shared/` van sin sufijo. `core/` y `shared/` no importan nada de `features/`. Una funcionalidad puede usar la lógica pura de otra (`../recurring/recurring`), pero no sus componentes; sí puede inyectar su servicio (como hace la carcasa con `RecurringService`), y para abrir el diálogo de movimiento desde otra pantalla se usa `ExpenseDialogService`.
+- Los formularios que dependían de la validación del navegador (`required`, `min`…) llevan `ngNativeValidate`. Los servicios repiten siempre la validación completa.
 
 - Antes de modificar, revisa el módulo responsable y sus consumidores; evita duplicar persistencia o lógica de renderizado.
 - Para una función de datos, sigue el recorrido completo: tipos, validación, acción de estado, repositorio/mappers, sincronización, UI y copias de seguridad. Actualiza la versión o migración si cambia el formato de forma incompatible.
 - Para una sección o interacción, conserva los IDs enlazados desde TypeScript, los atributos accesibles y los destinos de navegación en móvil y escritorio.
-- Añade o adapta pruebas Vitest para cambios de lógica y datos. Antes de entregar, ejecuta `npm run build`; ejecuta también lint, formato y tests cuando el cambio afecte esas áreas.
+- Añade o adapta pruebas (Vitest con `ng test`) para cambios de lógica y datos. Las funciones puras se prueban directamente; los servicios, con `TestBed.configureTestingModule({ providers: [...] })` y dependencias falsas (`{ provide: StoreService, useValue: … }`), sin `vi.mock` de módulos propios. Antes de entregar, ejecuta `npm run build`; ejecuta también lint, formato y tests cuando el cambio afecte esas áreas.
 - No edites credenciales ni reglas de Firebase (`firestore.rules`) por suposición. Si propones un cambio de reglas, muéstralo aparte y explica el motivo. Mantén la autorización por usuario en el backend.
 - No modifiques los tests existentes para que pasen. Si un test debe cambiar, explícalo y pide confirmación.
 - Antes de una tarea grande, lista los archivos que vas a tocar. Cambios enfocados, sin refactorizar lo que no forme parte de la tarea.
@@ -132,36 +137,41 @@ Estilo «Violeta y sol»: cálido y alegre, que se sienta «como en casa». Sust
 - Móvil: navegación inferior flotante con el botón de añadir en el centro. Escritorio: barra lateral y grid con columna principal y columna de últimos movimientos.
 - Icono de la app: «El guiño, dibujado» (bote amarillo sol con contorno de tinta, tapa lila saltando, boca abierta y chispas sobre fondo violeta).
 
-Alcance en tareas de diseño: `index.html`, `src/styles/`, `src/shared/ui.ts`, `src/shared/auth-ui.ts`, `src/shared/sync-ui.ts`, `src/shared/charts.ts`, los `*.screen.ts` de `src/features/` y, solo para conectar eventos o IDs, `src/main.ts`. No toques `calc`, `format`, `io`, `validate`, `types`, `storage`, `store`, `session`, los `*.actions.ts` ni `src/firebase/`. Conserva todos los IDs y atributos que el código TypeScript enlaza.
+Alcance en tareas de diseño: `src/index.html`, `src/styles/`, `src/shared/ui.ts`, los componentes y directivas visuales de `src/shared/` (`*.component.ts`, `*.directive.ts`), los `*.component.ts/html` de `src/features/` y de `src/app/` y, solo para conectar eventos o IDs, `src/main.ts`. No toques `calc`, `format`, `io`, `validate`, `types`, `storage`, `store.service`, `session.service`, los servicios de cada funcionalidad (`src/features/*/*.service.ts`, salvo `expense-dialog.service.ts`) ni `src/firebase/`. Conserva todos los IDs y atributos que el código TypeScript enlaza.
 
 ## Estructura
 
 La organización sigue la idea de Angular: `core/` para lo que existe una sola vez, `shared/` para lo que se reutiliza y `features/` para cada funcionalidad.
 
-- `src/main.ts`: arranque, sesión, pintado general (llama a cada `render…`), navegación, selector de mes, menús «⋯» y PWA.
+- `src/main.ts`: lee y quita de la dirección el enlace `?nuevo=1…` (para que el sprite funcione con `<base>`) y arranca Angular con `bootstrapApplication`.
+- `src/app/`: la aplicación.
+  - `app.config.ts`: proveedores (router con `withHashLocation()`, service worker, errores globales).
+  - `app.routes.ts`: rutas perezosas de cada pantalla, con título y entrada de navegación.
+  - `app.component.ts/html`: carcasa; sesión → sincronización, navegación lateral e inferior, selector de mes (con View Transition), ocultar importes, enlace de nuevo movimiento, registro de gastos fijos vencidos y barra de actualización.
+  - `expense-link.token.ts`: `InjectionToken` con el enlace de nuevo movimiento leído en `main.ts`.
 - `src/core/`: lo que existe una sola vez.
   - `types.ts`, `config.ts`, `validate.ts`: modelo, constantes y validación.
-  - `store.ts`: el almacén (estado, suscripción, sincronización, `requireWritable` y `saveFinancialSettings`).
-  - `session.ts`, `storage.ts`: sesión y migración desde almacenamiento heredado.
+  - `store.service.ts`: el almacén (estado en signals, sincronización, `requireWritable` y `saveFinancialSettings`).
+  - `session.service.ts`: sesión con signals, entrar y salir. `storage.ts`: migración desde almacenamiento heredado.
   - `categories.ts`: lista de categorías de cada persona, icono y color automáticos, plan de borrado y detección en la entrada rápida (módulo puro).
 - `src/shared/`: piezas reutilizables.
-  - `calc.ts`, `format.ts`: cálculos y formato (módulos puros).
-  - `ui.ts`: elementos del DOM compartidos, piezas visuales (iconos, importes, filas por día), avisos y selectores de categoría.
-  - `charts.ts`: columnas de lo que sobra cada mes (Análisis y Ahorro).
-  - `forms.ts`: utilidades de formulario (buscar campos y mostrar u ocultar errores).
-  - `sync-ui.ts`, `sync-status.ts`, `auth-ui.ts`: aviso de sincronización y acceso con Google.
-- `src/firebase/`: cliente, autenticación, rutas, repositorio, mappers y sincronización con Firestore.
-- `src/features/`: una carpeta por funcionalidad.
-  - `home/`: pantalla Inicio (`home.screen.ts`).
-  - `movements/`: `movements.actions.ts` (añadir, editar y borrar), `movements.screen.ts` (lista del mes), `expense-dialog.ts` (diálogo de añadir o editar y entrada rápida), `quick-entry.ts` (intérprete de «12 café ayer», puro) y `expense-link.ts` (abrir el diálogo relleno desde un enlace, puro).
-  - `analysis/`: pantalla Análisis: reparto del mes, ahorro de los últimos meses y desglose (`analysis.screen.ts`).
-  - `savings/`: `savings.ts` (ahorro acumulado y validación de la base y los ajustes, puro), `savings.actions.ts` y `savings.screen.ts` (pantalla Ahorro y sus ventanas).
-  - `income/`, `budget/`, `goals/`, `categories/`: cada una con `<nombre>.actions.ts` y `<nombre>.screen.ts`.
-  - `recurring/`: `recurring.ts` (si un gasto fijo ya está registrado y su fecha de cargo, puro), `recurring.actions.ts` (incluye el registro automático) y `recurring.screen.ts`.
-  - `wallets/`: `wallets.ts` (saldo derivado, puro), `wallets.actions.ts` (carteras y traspasos) y `wallets.screen.ts`.
-  - `backup/`: `io.ts` (importar, exportar y combinar copias, puro), `backup.actions.ts` (reemplazar los datos) y `backup.screen.ts`.
-  - `more/`: pantalla Más: resumen de cada sección, tema e instalación (`more.screen.ts`).
-- `src/styles/`: `base.css` (tokens, tema y fuente), `layout.css` (estructura y navegación), `components.css` (piezas compartidas) y `screens.css` (estilos de cada pantalla).
+  - `calc.ts`, `format.ts`: cálculos y formato (módulos puros). `format.pipes.ts`: pipes `money`, `signedMoney`, `compactMoney`, `pct`, `shortDate`, `dayHeading` y `month` que llaman a `format.ts`.
+  - `ui.ts`: ayudas puras para las plantillas (tono y color de categoría, títulos de mes, agrupar por día, series de las columnas…).
+  - `icon.component.ts` (`svg[appIcon]`), `blob.component.ts` (iconos de categoría), `status-pill.component.ts`, `month-columns.component.ts` (columnas de lo que sobra cada mes en Análisis y Ahorro), `hero-amount.directive.ts` (animación de la cifra principal) y `backdrop-close.directive.ts` (cerrar un `<dialog>` al pulsar fuera).
+  - `login.component.ts`, `sync-banner.component.ts`, `sync-status.ts`: acceso con Google y aviso de sincronización.
+  - `toast.service.ts` + `toast.component.ts`, `theme.service.ts`, `pwa.service.ts` (actualizaciones e instalación) y `row-menus.ts` (menús «⋯»).
+- `src/firebase/`: `firebase.providers.ts` (tokens de la app, Auth y Firestore), `auth.service.ts`, `repository.service.ts`, y las piezas puras `config.ts`, `paths.ts`, `mappers.ts`, `diff.ts` y los mensajes de error.
+- `src/features/`: una carpeta por funcionalidad, cada pantalla con `<nombre>.component.ts` y `.html`.
+  - `home/`: pantalla Inicio.
+  - `movements/`: `movements.service.ts` (añadir, editar, borrar y deshacer), `movements.component` (lista del mes), `expense-dialog.component` (diálogo de añadir o editar y entrada rápida), `expense-dialog.service.ts` (abrirlo desde cualquier sitio), `quick-entry.ts` (intérprete de «12 café ayer», puro) y `expense-link.ts` (abrir el diálogo relleno desde un enlace, puro).
+  - `analysis/`: pantalla Análisis: reparto del mes (`donut.component.ts`), ahorro de los últimos meses y desglose.
+  - `savings/`: `savings.ts` (ahorro acumulado y validación de la base y los ajustes, puro), `savings.service.ts` y `savings.component` (pantalla Ahorro y sus ventanas).
+  - `income/`, `budget/`, `goals/`, `categories/`: cada una con `<nombre>.service.ts` y `<nombre>.component`.
+  - `recurring/`: `recurring.ts` (si un gasto fijo ya está registrado y su fecha de cargo, puro), `recurring.service.ts` (incluye el registro automático) y `recurring.component`.
+  - `wallets/`: `wallets.ts` (saldo derivado, puro), `wallets.service.ts` (carteras y traspasos) y `wallets.component`.
+  - `backup/`: `io.ts` (importar, exportar y combinar copias, puro), `backup.service.ts` (reemplazar los datos) y `backup.component`.
+  - `more/`: pantalla Más: resumen de cada sección, tema e instalación.
+- `src/styles/`: `base.css` (tokens, tema y fuente), `layout.css` (estructura y navegación), `components.css` (piezas compartidas) y `screens.css` (estilos de cada pantalla). Son estilos globales (en `angular.json`); los componentes no llevan estilos propios.
 - `src/assets/fonts/`: fuente Rubik y su licencia.
-- `vite.config.ts`: base `/gastos-app/`, manifiesto y service worker.
+- `angular.json`: compilación, `baseHref` `/gastos-app/`, estilos y service worker. `ngsw-config.json`: qué guarda el service worker. `public/manifest.webmanifest`: manifiesto. El objetivo `test` de `angular.json` lanza `tests/**/*.test.ts` con `tsconfig.spec.json`.
 - `tests/`: pruebas unitarias de cálculos, validación, importación, autenticación, sincronización y mappers.

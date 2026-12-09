@@ -1,0 +1,131 @@
+<div class="screen-heading">
+  <button class="back-link" type="button" routerLink="/more">
+    <svg class="icon icon--sm" appIcon="back"></svg>Volver a Más
+  </button>
+  <h1 class="screen-title" id="data-title">Copias de seguridad</h1>
+  <p class="screen-sub">
+    Tus datos se guardan en tu cuenta y se sincronizan entre tus dispositivos. Aun así,
+    exporta una copia de vez en cuando.
+  </p>
+</div>
+<div class="screen narrow">
+  <div class="legacy card" id="legacy-notice" [hidden]="legacyData() === null">
+    <p class="note" id="legacy-text">{{ legacyText() }}</p>
+    <button
+      class="button button--small"
+      type="button"
+      id="legacy-import"
+      (click)="importLegacy()"
+    >
+      Subir a la nube
+    </button>
+  </div>
+  <section class="card backup-card" aria-labelledby="backup-export-title">
+    <span appBlob icon="download" tone="neutral"></span>
+    <div class="stack">
+      <h2 class="section-title" id="backup-export-title">Exportar</h2>
+      <p class="note">Guarda tus datos en un archivo para tenerlos a salvo.</p>
+      <div class="button-group">
+        <button
+          class="button button--ghost"
+          type="button"
+          id="export-json"
+          (click)="exportJson()"
+        >
+          Exportar copia (JSON)
+        </button>
+        <button
+          class="button button--ghost"
+          type="button"
+          id="export-csv"
+          (click)="exportCsv()"
+        >
+          Exportar gastos (CSV)
+        </button>
+      </div>
+    </div>
+  </section>
+  <section class="card backup-card" aria-labelledby="backup-import-title">
+    <span appBlob icon="arrow-out" tone="lilac"></span>
+    <div class="stack">
+      <h2 class="section-title" id="backup-import-title">Importar</h2>
+      <p class="note">
+        Recupera una copia anterior. Antes de aplicar nada te mostraremos qué cambia.
+      </p>
+      <div class="button-group">
+        <label class="button button--dark file-button">
+          Importar copia
+          <input
+            #file
+            class="visually-hidden"
+            type="file"
+            id="import-file"
+            accept="application/json,.json"
+            (change)="onFileSelected(file)"
+          />
+        </label>
+      </div>
+    </div>
+  </section>
+  <p class="note" id="backup-status" role="status" [class.hint--error]="status().error">
+    {{ status().message }}
+  </p>
+</div>
+
+<dialog
+  #importDialog
+  class="dialog"
+  id="import-dialog"
+  aria-labelledby="import-dialog-title"
+  (close)="onImportDialogClose()"
+>
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="import-dialog-title">Importar copia de seguridad</h2>
+  </div>
+  <ul class="dialog__list" id="import-summary">
+    @for (line of summaryLines(); track $index) {
+      <li>{{ line }}</li>
+    }
+  </ul>
+  <p class="note">
+    Antes de reemplazar, te recomiendo guardar una copia de tus datos actuales.
+  </p>
+  <div class="button-group">
+    <button
+      class="button"
+      type="button"
+      id="import-merge"
+      [disabled]="busy()"
+      (click)="applyImport('merge')"
+    >
+      Combinar
+    </button>
+    <button
+      class="button button--danger"
+      type="button"
+      id="import-replace"
+      [disabled]="busy()"
+      (click)="applyImport('replace')"
+    >
+      Reemplazar todo
+    </button>
+    <button
+      class="button button--ghost"
+      type="button"
+      id="import-export-current"
+      [disabled]="busy()"
+      (click)="exportJson()"
+    >
+      Exportar copia actual
+    </button>
+    <button
+      class="button button--ghost"
+      type="button"
+      id="import-cancel"
+      [disabled]="busy()"
+      (click)="importDialog.close()"
+    >
+      Cancelar
+    </button>
+  </div>
+</dialog>

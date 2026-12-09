@@ -1,0 +1,89 @@
+<div class="screen-heading">
+  <h1 class="screen-title" id="analysis-title">Análisis</h1>
+  <p class="screen-sub">Gastos, ahorro y evolución de los últimos seis meses.</p>
+</div>
+<div class="half-layout">
+  <section class="card" aria-labelledby="chart-title">
+    <div class="section-head">
+      <h2 class="section-title" id="chart-title">Así se reparte tu sueldo</h2>
+      <span class="section-meta" id="chart-period">{{ store.month() | month }}</span>
+    </div>
+    <div class="chart-layout">
+      <div
+        appDonut
+        [series]="series()"
+        [savingsPct]="savings().savingsPct"
+        [empty]="emptyChart()"
+      ></div>
+      <ul class="legend-chips" id="chart-legend" aria-label="Gastos y ahorro del mes">
+        <!-- Leyenda compacta: nombre y porcentaje. Los importes están en el desglose. -->
+        @for (slice of series(); track slice.label) {
+          <li class="legend-chip" [class.legend-chip--savings]="slice.savings">
+            <span
+              class="legend-chip__dot"
+              aria-hidden="true"
+              [style.--c]="slice.color"
+            ></span
+            ><span>{{ slice.label }}</span
+            ><strong>{{ slice.pct | pct }}</strong>
+          </li>
+        }
+      </ul>
+    </div>
+    <p class="note" id="chart-note">{{ chartNote() }}</p>
+  </section>
+
+  <section class="card" aria-labelledby="trend-title">
+    <div class="section-head">
+      <h2 class="section-title" id="trend-title">Ahorro de los últimos 6 meses</h2>
+    </div>
+    <div
+      class="month-chart"
+      id="monthly-chart"
+      role="group"
+      aria-label="Ahorro mensual; pulsa una barra para ver el detalle"
+      appMonthColumns
+      [months]="months()"
+      idPrefix="month-tooltip"
+    ></div>
+    <p class="note">«—» significa que ese mes no tiene sueldo registrado.</p>
+  </section>
+</div>
+<section class="card" aria-labelledby="breakdown-title">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title" id="breakdown-title">Desglose por categoría</h2>
+      <p class="screen-sub">Importe y porcentaje del sueldo</p>
+    </div>
+    <p class="total-tag">
+      Gasto total
+      <strong class="privacy-amount" id="breakdown-total">{{
+        breakdownTotal() | money
+      }}</strong>
+    </p>
+  </div>
+  <ul class="hbars" id="category-totals" [hidden]="breakdown().length === 0">
+    @for (item of breakdown(); track item.category) {
+      <li class="hbar">
+        <span class="hbar__name"
+          ><svg class="icon icon--sm" [appIcon]="item.icon"></svg
+          ><span>{{ item.name }}</span></span
+        >
+        <span class="hbar__value"
+          ><span class="hbar__amount privacy-amount">{{ item.cents | money }}</span
+          ><span class="hbar__pct">{{ item.pct | pct }}</span></span
+        >
+        <span class="hbar__track" aria-hidden="true"
+          ><span
+            class="hbar__fill"
+            [style.--v]="item.width"
+            [style.--c]="item.color"
+          ></span
+        ></span>
+      </li>
+    }
+  </ul>
+  <p class="empty" id="category-empty" [hidden]="breakdown().length > 0">
+    Aún no hay gastos en este mes.
+  </p>
+</section>

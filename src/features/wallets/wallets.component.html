@@ -1,0 +1,164 @@
+<div class="screen-heading">
+  <button class="back-link" type="button" routerLink="/more">
+    <svg class="icon icon--sm" appIcon="back"></svg>Volver a Más
+  </button>
+  <h1 class="screen-title" id="wallets-title">Carteras</h1>
+  <p class="screen-sub">
+    El saldo de cada cartera se calcula con sus gastos y traspasos.
+  </p>
+</div>
+<div class="aside-layout">
+  <section class="stack" aria-label="Tus carteras">
+    <ul class="tile-grid" id="wallets-list">
+      @for (tile of tiles(); track tile.wallet.id) {
+        <li class="tile">
+          <div class="tile__top">
+            <span appBlob [icon]="tile.look.icon" [tone]="tile.look.tone"></span>
+            <button
+              class="icon-btn icon-btn--danger"
+              type="button"
+              [attr.aria-label]="'Eliminar la cartera ' + tile.wallet.name"
+              (click)="removeWallet(tile.wallet.id)"
+            >
+              <svg class="icon icon--sm" appIcon="trash"></svg>
+            </button>
+          </div>
+          <h2 class="tile__title">{{ tile.wallet.name }}</h2>
+          <span class="tile__value privacy-amount">{{ tile.balanceCents | money }}</span>
+          <p class="tile__text">
+            {{ tile.look.label }}. Saldo inicial {{ tile.wallet.openingCents | money }}
+          </p>
+        </li>
+      }
+    </ul>
+    <p class="empty card" id="wallets-empty" [hidden]="wallets().length > 0">
+      Añade tu banco, efectivo o cuenta de ahorro.
+    </p>
+    <section
+      class="card"
+      id="transfers-section"
+      aria-labelledby="transfers-title"
+      [hidden]="transfers().length === 0"
+    >
+      <h2 class="section-title" id="transfers-title">Traspasos</h2>
+      <ul class="rows" id="transfers-list">
+        @for (item of transfers(); track item.transfer.id) {
+          <li class="row">
+            <span appBlob icon="swap" tone="lilac"></span>
+            <span class="row__text"
+              ><span class="row__title">{{ item.title }}</span
+              ><span class="row__meta">{{ item.transfer.date | shortDate }}</span></span
+            >
+            <span class="row__amount privacy-amount">{{
+              item.transfer.amountCents | money
+            }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </section>
+  <div class="stack">
+    <form
+      class="card form"
+      id="wallet-form"
+      ngNativeValidate
+      [formGroup]="walletForm"
+      (ngSubmit)="addWallet()"
+    >
+      <h2 class="section-title">Nueva cartera</h2>
+      <div class="field">
+        <label class="field__label" for="wallet-name">Nombre de la cartera</label
+        ><input
+          class="field__input"
+          id="wallet-name"
+          maxlength="60"
+          placeholder="Cuenta principal"
+          autocomplete="off"
+          required
+          formControlName="name"
+        />
+      </div>
+      <div class="field">
+        <label class="field__label" for="wallet-kind">Tipo</label
+        ><select class="field__input" id="wallet-kind" formControlName="kind">
+          <option value="bank">Banco</option>
+          <option value="cash">Efectivo</option>
+          <option value="card">Tarjeta</option>
+          <option value="savings">Ahorro</option>
+          <option value="investment">Inversión</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="wallet-opening">Saldo actual (€)</label
+        ><input
+          class="field__input"
+          id="wallet-opening"
+          inputmode="decimal"
+          placeholder="0,00"
+          autocomplete="off"
+          required
+          formControlName="opening"
+        />
+      </div>
+      <button class="button button--block" type="submit">Añadir cartera</button>
+      <p
+        class="form__error"
+        id="wallet-error"
+        role="alert"
+        [hidden]="walletError() === ''"
+      >
+        {{ walletError() }}
+      </p>
+    </form>
+    <form
+      class="card form"
+      id="transfer-form"
+      ngNativeValidate
+      [formGroup]="transferForm"
+      (ngSubmit)="transfer()"
+    >
+      <h2 class="section-title">Traspasar dinero</h2>
+      <div class="field">
+        <label class="field__label" for="transfer-from">Desde</label
+        ><select class="field__input" id="transfer-from" required formControlName="from">
+          <option value="">Selecciona una cartera</option>
+          @for (wallet of wallets(); track wallet.id) {
+            <option [value]="wallet.id">{{ wallet.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="transfer-to">Hacia</label
+        ><select class="field__input" id="transfer-to" required formControlName="to">
+          <option value="">Selecciona una cartera</option>
+          @for (wallet of wallets(); track wallet.id) {
+            <option [value]="wallet.id">{{ wallet.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="transfer-amount">Importe (€)</label
+        ><input
+          class="field__input"
+          id="transfer-amount"
+          inputmode="decimal"
+          placeholder="50,00"
+          autocomplete="off"
+          required
+          formControlName="amount"
+        />
+      </div>
+      <button class="button button--ghost button--block" type="submit">
+        <svg class="icon icon--sm" appIcon="swap"></svg>Hacer traspaso
+      </button>
+      <p
+        class="form__error"
+        id="transfer-error"
+        role="alert"
+        [hidden]="transferError() === ''"
+      >
+        {{ transferError() }}
+      </p>
+    </form>
+  </div>
+</div>

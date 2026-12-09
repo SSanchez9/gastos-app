@@ -1,0 +1,309 @@
+<div class="screen-heading">
+  <button class="back-link" type="button" routerLink="/more">
+    <svg class="icon icon--sm" appIcon="back"></svg>Volver a Más
+  </button>
+  <div class="screen-heading__row">
+    <h1 class="screen-title" id="recurring-title">Gastos fijos</h1>
+    <span class="pill pill--soft" id="recurring-month-label">{{ monthLabel() }}</span>
+  </div>
+</div>
+<section class="screen narrow" aria-labelledby="recurring-title">
+  <div class="kpis" aria-label="Resumen de gastos fijos del mes">
+    <div class="kpi">
+      <p class="kpi__label">Total del mes</p>
+      <strong class="kpi__value privacy-amount" id="recurring-total-month">{{
+        totalCents() | money
+      }}</strong>
+    </div>
+    <div class="kpi">
+      <p class="kpi__label">Ya registrado</p>
+      <strong class="kpi__value privacy-amount" id="recurring-registered-month">{{
+        registeredCents() | money
+      }}</strong>
+    </div>
+    <div class="kpi">
+      <p class="kpi__label">Próximo cargo</p>
+      <strong
+        class="kpi__value kpi__value--text"
+        id="recurring-next-charge"
+        [title]="nextCharge()"
+        >{{ nextCharge() }}</strong
+      >
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2 class="section-title">Día a día</h2>
+    <button
+      class="button button--small"
+      id="recurring-add-toggle"
+      type="button"
+      aria-controls="recurring-form"
+      [attr.aria-expanded]="addOpen()"
+      (click)="toggleAdd()"
+    >
+      <svg class="icon icon--sm" appIcon="plus"></svg>Añadir gasto fijo
+    </button>
+  </div>
+  <form
+    class="card form-row form-row--recurring"
+    id="recurring-form"
+    ngNativeValidate
+    [formGroup]="addForm"
+    [hidden]="!addOpen()"
+    (ngSubmit)="add()"
+  >
+    <div class="field">
+      <label class="field__label" for="recurring-name">Nombre</label>
+      <input
+        class="field__input"
+        id="recurring-name"
+        maxlength="60"
+        placeholder="Alquiler, gimnasio…"
+        autocomplete="off"
+        required
+        formControlName="name"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="recurring-amount">Importe (€)</label>
+      <input
+        class="field__input"
+        id="recurring-amount"
+        inputmode="decimal"
+        placeholder="45,00"
+        autocomplete="off"
+        required
+        formControlName="amount"
+      />
+    </div>
+    <div class="field">
+      <label class="field__label" for="recurring-category">Categoría</label>
+      <select
+        class="field__input"
+        id="recurring-category"
+        required
+        formControlName="category"
+      >
+        @for (category of store.categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="recurring-day">Día del mes</label>
+      <input
+        class="field__input"
+        id="recurring-day"
+        type="number"
+        min="1"
+        max="28"
+        required
+        formControlName="day"
+      />
+    </div>
+    <button class="button" type="submit">Guardar gasto fijo</button>
+    <p class="form__error" id="recurring-error" role="alert" [hidden]="addError() === ''">
+      {{ addError() }}
+    </p>
+  </form>
+  <ol class="timeline" id="recurring-list">
+    @for (row of timeline(); track row.kind === "template" ? row.template.id : row.kind) {
+      @switch (row.kind) {
+        @case ("today") {
+          <li class="tl tl--today">
+            <span class="tl__day tl__day--today" aria-hidden="true">{{ row.day }}</span>
+            <p class="tl__text">
+              <strong>Hoy. </strong
+              >{{
+                row.remaining === 0
+                  ? "No quedan cargos este mes."
+                  : (row.remaining === 1
+                      ? "Queda 1 cargo"
+                      : "Quedan " + row.remaining + " cargos") + " este mes."
+              }}
+            </p>
+          </li>
+        }
+        @case ("next") {
+          <li class="tl tl--next">
+            <span class="tl__day tl__day--next" aria-hidden="true">{{ row.day }}</span>
+            <p class="tl__text">
+              En {{ row.month }} se registrarán {{ row.count }}
+              {{ row.count === 1 ? "gasto fijo" : "gastos fijos" }},
+              <span class="privacy-amount">{{ row.totalCents | money }}</span
+              >.
+            </p>
+          </li>
+        }
+        @case ("template") {
+          @let template = row.template;
+          @let editing = editingId() === template.id;
+          <li class="tl">
+            <span class="tl__day" aria-hidden="true">{{ template.dayOfMonth }}</span>
+            <article class="tl__card recurring-card">
+              <div class="recurring-card__view" [hidden]="editing">
+                <span [appCategoryBlob]="template.category"></span>
+                <div class="row__text">
+                  <h3 class="row__title">{{ template.name }}</h3>
+                  <p class="row__meta">
+                    {{ store.category(template.category).name }}, día
+                    {{ template.dayOfMonth }}
+                  </p>
+                </div>
+                <span [appStatusPill]="row.status.kind" [text]="row.status.text"></span>
+                <span class="row__amount privacy-amount">{{
+                  template.amountCents | money
+                }}</span>
+                <details
+                  class="recurring-menu row-menu"
+                  [id]="'recurring-menu-' + template.id"
+                >
+                  <summary
+                    class="icon-btn row-menu__toggle"
+                    [attr.aria-label]="'Opciones de ' + template.name"
+                  >
+                    <svg class="icon" appIcon="more"></svg>
+                  </summary>
+                  <div class="row-menu__items">
+                    <button
+                      class="row-menu__item"
+                      type="button"
+                      [attr.aria-label]="'Registrar ' + template.name + ' este mes'"
+                      [disabled]="!template.active || row.registered"
+                      (click)="run($event, template)"
+                    >
+                      Registrar este mes
+                    </button>
+                    <button
+                      class="row-menu__item"
+                      type="button"
+                      [attr.aria-label]="'Editar ' + template.name"
+                      (click)="startEdit($event, template)"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      class="row-menu__item"
+                      type="button"
+                      [attr.aria-label]="
+                        (template.active ? 'Pausar ' : 'Activar ') + template.name
+                      "
+                      (click)="toggleActive($event, template)"
+                    >
+                      {{ template.active ? "Pausar" : "Activar" }}
+                    </button>
+                    <button
+                      class="row-menu__item row-menu__item--danger"
+                      type="button"
+                      [attr.aria-label]="'Eliminar ' + template.name"
+                      (click)="remove($event, template)"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </details>
+              </div>
+              <div
+                class="recurring-edit-form"
+                role="group"
+                [attr.aria-label]="'Editar gasto fijo ' + template.name"
+                [hidden]="!editing"
+                [formGroup]="editForm"
+              >
+                @if (editing) {
+                  <div class="field">
+                    <label class="field__label" [for]="'recurring-name-' + template.id"
+                      >Título</label
+                    >
+                    <input
+                      class="field__input"
+                      type="text"
+                      [id]="'recurring-name-' + template.id"
+                      maxlength="60"
+                      required
+                      formControlName="name"
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field__label" [for]="'recurring-amount-' + template.id"
+                      >Importe (€)</label
+                    >
+                    <input
+                      class="field__input"
+                      type="text"
+                      [id]="'recurring-amount-' + template.id"
+                      inputmode="decimal"
+                      required
+                      formControlName="amount"
+                    />
+                  </div>
+                  <div class="field">
+                    <label
+                      class="field__label"
+                      [for]="'recurring-category-' + template.id"
+                      >Categoría</label
+                    >
+                    <select
+                      class="field__input"
+                      [id]="'recurring-category-' + template.id"
+                      formControlName="category"
+                    >
+                      @for (category of categoriesFor(template); track category.id) {
+                        <option [value]="category.id">{{ category.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" [for]="'recurring-day-' + template.id"
+                      >Día del mes</label
+                    >
+                    <input
+                      class="field__input"
+                      type="number"
+                      [id]="'recurring-day-' + template.id"
+                      min="1"
+                      max="28"
+                      required
+                      formControlName="day"
+                    />
+                  </div>
+                  <p
+                    class="form__error recurring-edit-form__error"
+                    role="alert"
+                    [hidden]="editError() === ''"
+                  >
+                    {{ editError() }}
+                  </p>
+                  <div class="button-group recurring-edit-form__actions">
+                    <button
+                      class="button button--small"
+                      type="button"
+                      (click)="save(template)"
+                    >
+                      Guardar cambios
+                    </button>
+                    <button
+                      class="button button--ghost button--small"
+                      type="button"
+                      (click)="cancelEdit(template)"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                }
+              </div>
+            </article>
+          </li>
+        }
+      }
+    }
+  </ol>
+  <p class="empty card" id="recurring-empty" [hidden]="!isEmpty()">
+    Añade alquiler, suscripciones u otros pagos regulares.
+  </p>
+  <p class="note">
+    Se registran automáticamente el día que indiques. Si eliminas una regla, los
+    movimientos ya registrados se conservan.
+  </p>
+</section>

@@ -1,0 +1,260 @@
+<h1 class="visually-hidden" id="home-title">Inicio</h1>
+<div class="home">
+  <div class="home__main">
+    <section class="hero hero--home" aria-labelledby="summary-title">
+      <div class="hero__main">
+        <h2 class="hero__lead" id="summary-title">{{ heroTitle() }}</h2>
+        <div class="hero__inline">
+          <p
+            class="hero__amount privacy-amount"
+            id="summary-balance"
+            heroKey="home"
+            [appHeroAmount]="savings().savedCents"
+          ></p>
+          <p class="hero__sub">
+            <span id="summary-savings-pct">{{ savings().savingsPct | pct }}</span> de tus
+            ingresos
+          </p>
+        </div>
+        <p
+          class="hero__status"
+          id="summary-balance-note"
+          [class.hero__status--negative]="savings().isDeficit"
+          [hidden]="balanceNote() === ''"
+        >
+          {{ balanceNote() }}
+        </p>
+        <p
+          class="hero-chip"
+          id="summary-spent-compare"
+          [class]="'hero-chip--' + comparison().trend"
+        >
+          {{ comparison().text }}
+        </p>
+      </div>
+      <ul class="hero__pair">
+        <li class="stat stat--in">
+          <span class="stat__icon stat__icon--in" aria-hidden="true"
+            ><svg class="icon icon--sm" appIcon="arrow-in"></svg
+          ></span>
+          <span>
+            <span class="stat__label">Ingresos</span>
+            <strong class="stat__value privacy-amount" id="balance-income">{{
+              savings().incomeCents | money
+            }}</strong>
+          </span>
+        </li>
+        <li class="stat stat--out">
+          <span class="stat__icon stat__icon--out" aria-hidden="true"
+            ><svg class="icon icon--sm" appIcon="arrow-out"></svg
+          ></span>
+          <span>
+            <span class="stat__label">Gastado</span>
+            <strong class="stat__value privacy-amount" id="balance-spent">{{
+              spentCents() | money
+            }}</strong>
+          </span>
+        </li>
+      </ul>
+      <svg class="hero__jar" appIcon="tarro"></svg>
+    </section>
+
+    <section class="trio" aria-label="Planificación del mes">
+      <article class="card mini mini--featured">
+        <div class="mini__visual">
+          <div
+            class="ring"
+            id="home-budget-meter"
+            role="progressbar"
+            aria-label="Presupuesto utilizado"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [class]="budget()?.levelClass ?? ''"
+            [style.--v]="budget()?.usedPct ?? 0"
+            [attr.aria-valuenow]="budget()?.roundedPct ?? null"
+            [attr.aria-valuetext]="budget()?.valueText ?? null"
+            [hidden]="budget() === null"
+          >
+            <span class="ring__value" id="home-budget-ring-label" aria-hidden="true">{{
+              budget() === null ? "" : (budget()?.roundedPct | pct)
+            }}</span>
+          </div>
+          <span appBlob icon="wallet" tone="peach"></span>
+        </div>
+        <div class="mini__body">
+          <div class="mini__head">
+            <h2 class="mini__title">Presupuesto</h2>
+            <a class="text-link" routerLink="/budget">Ver</a>
+          </div>
+          <p class="mini__value" id="home-budget-value">
+            {{ budget()?.value ?? "Sin límite definido" }}
+          </p>
+          <p class="mini__note" id="home-budget-note">
+            {{ budget()?.note ?? "Aún no has fijado un presupuesto." }}
+          </p>
+        </div>
+      </article>
+      <article class="card mini">
+        <div class="mini__visual">
+          @let next = nextRecurring();
+          <p
+            class="cal"
+            id="home-recurring-cal"
+            aria-hidden="true"
+            [hidden]="!next.found"
+          >
+            <span class="cal__month" id="home-recurring-cal-month">{{
+              next.found ? next.shortMonth : ""
+            }}</span
+            ><span class="cal__day" id="home-recurring-cal-day">{{
+              next.found ? next.day : ""
+            }}</span>
+          </p>
+          <span appBlob icon="calendar" tone="sky"></span>
+        </div>
+        <div class="mini__body">
+          <div class="mini__head">
+            <h2 class="mini__title">Próximo gasto fijo</h2>
+            <a class="text-link" routerLink="/recurring">Ver</a>
+          </div>
+          <p class="mini__value">
+            <span id="home-recurring-name">{{ next.name }}</span
+            ><span
+              class="mini__amount privacy-amount"
+              id="home-recurring-amount"
+              [hidden]="!next.found"
+              >{{ next.found ? (next.amountCents | money) : "" }}</span
+            >
+          </p>
+          <p class="mini__note" id="home-recurring-date">
+            {{ next.found ? next.date : "" }}
+          </p>
+        </div>
+      </article>
+      <article class="card mini">
+        <div class="mini__visual">
+          <div
+            class="jar"
+            id="home-goal-meter"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-label]="
+              goal() === null
+                ? 'Progreso de la meta de ahorro'
+                : 'Progreso de la meta ' + goal()?.name
+            "
+            [style.--v]="(goal()?.progress ?? 0) + '%'"
+            [attr.aria-valuenow]="goal()?.roundedPct ?? null"
+            [attr.aria-valuetext]="goal()?.valueText ?? null"
+            [hidden]="goal() === null"
+          >
+            <span class="jar__fill" id="home-goal-fill"></span>
+            <span class="jar__pct" id="home-goal-pct" aria-hidden="true">{{
+              goal() === null ? "" : (goal()?.roundedPct | pct)
+            }}</span>
+          </div>
+          <span appBlob icon="jar" tone="mint"></span>
+        </div>
+        <div class="mini__body">
+          <div class="mini__head">
+            <h2 class="mini__title">Meta de ahorro</h2>
+            <a class="text-link" routerLink="/goals">Ver</a>
+          </div>
+          <p class="mini__value" id="home-goal-name">
+            {{ goal()?.name ?? "Aún no tienes metas" }}
+          </p>
+          <p class="mini__note" id="home-goal-note">
+            {{ goal()?.note ?? "Crea una meta para seguir tu ahorro." }}
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="income-distribution-title">
+      <div class="section-head">
+        <h2 class="section-title" id="income-distribution-title">
+          Tu ingreso, repartido
+        </h2>
+        <a class="pill-link" routerLink="/analysis">Ver análisis</a>
+      </div>
+      @let shares = distribution();
+      <div
+        class="stackbar"
+        id="income-distribution-bar"
+        role="img"
+        [attr.aria-label]="shares?.ariaLabel ?? 'Reparto de ingresos del mes'"
+        [hidden]="shares === null || shares.series.length === 0"
+      >
+        @for (item of shares?.summary ?? []; track item.label) {
+          <span
+            class="stackbar__segment"
+            [style.--w]="item.pct * (shares?.scale ?? 1)"
+            [style.--c]="item.color"
+          ></span>
+        }
+      </div>
+      <ul
+        class="legend-chips"
+        id="income-distribution-legend"
+        aria-label="Detalle del reparto de ingresos"
+      >
+        @for (item of shares?.summary ?? []; track item.label) {
+          <li class="legend-chip" [class.legend-chip--savings]="item.savings">
+            <span
+              class="legend-chip__dot"
+              aria-hidden="true"
+              [style.--c]="item.color"
+            ></span
+            ><span>{{ item.label }}</span
+            ><strong>{{ item.pct | pct }}</strong>
+          </li>
+        }
+      </ul>
+      <p class="note" id="income-distribution-note">
+        {{
+          shares === null
+            ? "Añade ingresos este mes para ver cómo se reparte el dinero."
+            : shares.note
+        }}
+      </p>
+    </section>
+  </div>
+
+  <section class="card activity" aria-labelledby="activity-title">
+    <div class="section-head">
+      <h2 class="section-title" id="activity-title">Últimos movimientos</h2>
+      <a class="pill-link" routerLink="/movements">Ver todo</a>
+    </div>
+    <ul class="day-groups" id="recent-activity">
+      @for (day of recentDays(); track day.date) {
+        <li class="day">
+          <h3 class="day__title">{{ day.date | dayHeading }}</h3>
+          <ul class="rows">
+            @for (entry of day.items; track entry.id) {
+              <li class="row">
+                @if (entry.category === null) {
+                  <span appBlob icon="arrow-in" tone="mint"></span>
+                } @else {
+                  <span [appCategoryBlob]="entry.category"></span>
+                }
+                <span class="row__text"
+                  ><span class="row__title">{{ entry.title }}</span
+                  ><span class="row__meta">{{ entry.subtitle }}</span></span
+                >
+                <span
+                  class="row__amount privacy-amount"
+                  [class.row__amount--in]="entry.income"
+                  >{{ entry.income ? "+" : "−" }}{{ entry.amountCents | money }}</span
+                >
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+    <p class="empty" id="recent-empty" [hidden]="recentDays().length > 0">
+      Aún no hay movimientos este mes.
+    </p>
+  </section>
+</div>
