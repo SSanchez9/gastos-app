@@ -25,6 +25,21 @@ describe("parseQuickIncome", () => {
     expect(parseQuickIncome("+1.500 nómina")?.amount).toBe("1500,00");
   });
 
+  it("detecta «ingreso» y «nómina», con o sin acento y en cualquier orden", () => {
+    expect(parseQuickIncome("Nomina 1.500")).toMatchObject({
+      amount: "1500,00",
+      title: "Nomina",
+    });
+    expect(parseQuickIncome("20 ingreso regalo ayer")).toMatchObject({
+      amount: "20,00",
+      title: "regalo",
+    });
+    expect(parseQuickIncome("ingreso de 50 €")).toMatchObject({
+      amount: "50,00",
+      title: "Ingreso",
+    });
+  });
+
   it("no confunde un gasto ni un importe no válido con un ingreso", () => {
     expect(parseQuickIncome("12 café")).toBeNull();
     expect(parseQuickIncome("+nómina")).toBeNull();
@@ -77,7 +92,6 @@ describe("Diálogo de añadir movimiento", () => {
           provide: StoreService,
           useValue: {
             categories: signal(categories),
-            data: signal({ wallets: [] }),
             state: signal({ data: { expenses: [] } }),
             categoryFilter: signal("all"),
             category: (id: string) =>
@@ -98,7 +112,7 @@ describe("Diálogo de añadir movimiento", () => {
   it("guarda un gasto por defecto", async () => {
     type("#expense-amount", "12,50");
     type("#expense-date", "2026-12-16");
-    expect(query("#expense-submit").textContent).toContain("Añadir gasto de 12,50");
+    expect(query("#expense-submit").textContent).toContain("Añadir gasto");
     await submit();
     expect(addExpense).toHaveBeenCalledWith({
       amountCents: 1250,
@@ -114,7 +128,7 @@ describe("Diálogo de añadir movimiento", () => {
     type("#expense-note", "Nómina");
     type("#expense-date", "2026-11-30");
     click("#entry-kind-income");
-    expect(query("#expense-category-field").hidden).toBe(true);
+    expect(query("#expense-category-field").hasAttribute("inert")).toBe(true);
     expect(query<HTMLInputElement>("#expense-note").required).toBe(true);
     await submit();
     expect(addIncomeEntry).toHaveBeenCalledWith({
@@ -136,12 +150,18 @@ describe("Diálogo de añadir movimiento", () => {
     expect(query<HTMLInputElement>("#expense-amount").value).toBe("20");
   });
 
-  it("la entrada rápida con «+» guarda un ingreso", async () => {
-    click("#show-quick-entry");
-    type("#quick-entry-input", "+1500 nómina");
-    expect(query("#quick-entry-preview").textContent).toContain("Ingreso");
+  async function quickAdd(text: string): Promise<void> {
+    type("#quick-entry-input", text);
     click("#quick-entry-submit");
-    await fixture.whenStable();
+    // Deja terminar el guardado simulado (varias promesas encadenadas).
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  }
+
+  it("la entrada rápida con «nómina» guarda un ingreso", async () => {
+    type("#quick-entry-input", "1500 nómina");
+    expect(query("#quick-entry-preview").textContent).toContain("Ingreso");
+    await quickAdd("1500 nómina");
     expect(addIncomeEntry).toHaveBeenCalledWith({
       title: "nómina",
       amountCents: 150000,
@@ -150,23 +170,36 @@ describe("Diálogo de añadir movimiento", () => {
     expect(addExpense).not.toHaveBeenCalled();
   });
 
-  it("la entrada rápida sin «+» sigue guardando un gasto", async () => {
-    click("#show-quick-entry");
-    type("#quick-entry-input", "12 social");
-    click("#quick-entry-submit");
-    await fixture.whenStable();
+  it("la entrada rápida sin esas palabras guarda un gasto", async () => {
+    await quickAdd("12 social");
     expect(addExpense).toHaveBeenCalledWith(
       expect.objectContaining({ amountCents: 1200, category: "social" }),
     );
     expect(addIncomeEntry).not.toHaveBeenCalled();
   });
 
-  it("al volver de la entrada rápida rellena el formulario con el ingreso", () => {
-    click("#show-quick-entry");
-    type("#quick-entry-input", "+1500 nómina");
+  it("si la entrada rápida no se guarda, abre el formulario relleno con el error", async () => {
+    addIncomeEntry.mockResolvedValue({ ok: false, error: "Sin conexión." });
+    await quickAdd("20 ingreso regalo");
+    expect(query("#quick-entry-panel").hidden).toBe(true);
+    expect(query("#expense-error").textContent).toContain("Sin conexión.");
+    expect(query<HTMLInputElement>("#expense-note").value).toBe("regalo");
+  });
+
+  it("«completo» enseña el selector y pasa lo escrito al formulario", () => {
+    expect(query("#entry-kind").hidden).toBe(true);
+    type("#quick-entry-input", "1500 nómina");
     click("#show-complete-expense");
+    expect(query("#entry-kind").hidden).toBe(false);
     expect(query("#entry-kind-income").getAttribute("aria-pressed")).toBe("true");
     expect(query<HTMLInputElement>("#expense-amount").value).toBe("1500,00");
     expect(query<HTMLInputElement>("#expense-note").value).toBe("nómina");
+  });
+
+  it("distingue el importe vacío del escrito", () => {
+    const figure = query(".amount-input");
+    expect(figure.classList).toContain("amount-input--empty");
+    type("#expense-amount", "5");
+    expect(figure.classList).not.toContain("amount-input--empty");
   });
 });

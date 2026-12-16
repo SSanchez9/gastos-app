@@ -111,6 +111,10 @@ export interface RecurringExpense {
   lastRunMonth: MonthKey | null;
 }
 
+/**
+ * Carteras y traspasos: la app ya no los muestra ni los crea. Los tipos siguen aquí para
+ * leer y conservar lo guardado en Firestore y en las copias.
+ */
 export type WalletKind = "bank" | "cash" | "card" | "savings" | "investment";
 export interface Wallet {
   id: string;

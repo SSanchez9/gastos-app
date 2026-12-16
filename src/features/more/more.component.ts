@@ -46,11 +46,6 @@ export class MoreComponent {
         )} al mes`;
   });
 
-  protected readonly walletsState = computed(() => {
-    const count = (this.store.data().wallets ?? []).length;
-    return count === 0 ? "Ninguna todavía" : plural(count, "cartera", "carteras");
-  });
-
   protected readonly categoriesState = computed(() =>
     plural(this.store.categories().length, "categoría", "categorías"),
   );

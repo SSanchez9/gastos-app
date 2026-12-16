@@ -48,8 +48,6 @@
   --peach-ink: #8a4b22;
   --mint: #d6efdf;
   --mint-ink: #22603d;
-  /* Controles sobre el panel verde de un ingreso. */
-  --mint-chip: #b9dfc7;
   --lilac: #eee6fd;
   --lilac-ink: #5631a3;
   --sky: #dbe8f7;
@@ -146,8 +144,9 @@
   --input-h: 3.25rem;
   --amount-h: 3.5rem;
   --blob-sm: 1.75rem;
+  --blob-xs: 1.5rem;
   --chip-min: 8.5rem;
-  --cat-tile-min: 6rem;
+  --cat-chip-min: 7.25rem;
   --dot: 0.625rem;
   --bar-h: 1.25rem;
   --meter-h: 0.75rem;
@@ -224,7 +223,6 @@
   --peach-ink: #ffc9a8;
   --mint: #1e3a2b;
   --mint-ink: #a2e2bb;
-  --mint-chip: #14291e;
   --lilac: #33284d;
   --lilac-ink: #d9c8fb;
   --sky: #1f2d41;

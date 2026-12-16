@@ -1,5 +1,5 @@
 /* Estilos propios de cada pantalla: Inicio, Movimientos, Análisis, Más,
-   Gastos fijos, Presupuesto, Metas, Carteras y Copias de seguridad. */
+   Gastos fijos, Presupuesto, Metas y Copias de seguridad. */
 
 /* ---------- Inicio ---------- */
 
@@ -743,7 +743,7 @@
   grid-column: 1 / -1;
 }
 
-/* ---------- Presupuesto, metas, carteras y copias ---------- */
+/* ---------- Presupuesto, metas y copias ---------- */
 
 .budget-card {
   display: flex;
