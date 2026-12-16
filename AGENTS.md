@@ -88,7 +88,7 @@ La base de datos de producción (Firestore, `users/{uid}/...`) contiene datos re
 - Análisis: reparto del sueldo por categoría, ahorro de los últimos seis meses y desglose por categoría.
 - Ahorro: total ahorrado hasta el mes elegido, cómo ha crecido, lo que sobra cada mes (con aviso de meses sin sueldo), desglose «De dónde sale», metas y ajustes. Ventanas para el ahorro base y para añadir, editar o borrar ajustes.
 - Movimientos: lista del mes agrupada por día, filtro por categoría y botones de editar y eliminar en cada fila.
-- Añadir o editar movimiento (diálogo): entrada rápida con vista previa y formulario completo.
+- Añadir movimiento (diálogo): se abre en el formulario, con selector Gasto / Ingreso y la cifra sobre un panel de color (violeta o verde). El ingreso solo pide título, importe y fecha, y se guarda con `IncomeService`. «Escribirlo en una frase» lleva a la entrada rápida con vista previa; un «+» delante («+1500 nómina») la convierte en ingreso. Aquí solo se editan gastos; los ingresos se editan en su pantalla.
 - Más: análisis (solo en móvil), ingresos, gastos fijos, carteras, categorías, metas, presupuestos, copias de seguridad JSON y CSV, cuenta, apariencia (modo claro u oscuro) e instalación de la app.
 - El mes seleccionado determina el resumen, los movimientos, los ingresos, el presupuesto y los análisis mensuales; las metas de ahorro no dependen del mes. Los formularios deben conservar el contexto necesario al añadir varios movimientos.
 

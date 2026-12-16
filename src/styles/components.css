@@ -778,14 +778,172 @@ button.pill-link {
   font-size: var(--fs-sm);
 }
 
-/* Entrada rápida */
-.quick {
+/* Añadir o editar un movimiento: la cifra manda, sobre un panel que llega a los bordes
+   del diálogo (violeta para un gasto, verde para un ingreso). */
+.entry {
+  --entry-bleed-y: var(--space-3);
+  --entry-bleed-x: var(--gutter);
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: var(--radius);
-  background: var(--surface-2);
+  gap: var(--space-5);
+  min-width: 0;
 }
+.entry > * {
+  min-width: 0;
+}
+.entry__panel {
+  grid-template-columns: minmax(0, 1fr);
+  --entry-figure: var(--accent);
+  --entry-chip: var(--hero-chip);
+  --entry-on-bg: var(--on-hero);
+  --entry-on-ink: var(--hero);
+  display: grid;
+  gap: var(--space-4);
+  margin: calc(var(--entry-bleed-y) * -1) calc(var(--entry-bleed-x) * -1) 0;
+  padding: var(--space-4) var(--entry-bleed-x);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--hero);
+  color: var(--on-hero);
+}
+.entry__panel--income {
+  --entry-figure: var(--mint-ink);
+  --entry-chip: var(--mint-chip);
+  --entry-on-bg: var(--mint-ink);
+  --entry-on-ink: var(--mint);
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.entry__panel :focus-visible {
+  outline-color: currentColor;
+}
+.entry__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.entry__title {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-bold);
+}
+.entry__kinds {
+  display: flex;
+  flex: 1;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--entry-chip);
+}
+.entry__kind {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.entry__kind[aria-pressed="true"] {
+  background: var(--entry-on-bg);
+  color: var(--entry-on-ink);
+  font-weight: var(--fw-semibold);
+}
+.entry__kind[aria-pressed="true"]:focus-visible {
+  outline-offset: calc(var(--focus-offset) * -2);
+}
+.entry__close {
+  background: var(--entry-chip);
+  color: inherit;
+}
+.entry__amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  min-width: 0;
+}
+.entry__question {
+  font-weight: var(--fw-medium);
+}
+.entry__figure {
+  display: flex;
+  align-items: baseline;
+  max-width: 100%;
+  border-bottom: var(--border-strong) solid transparent;
+  color: var(--entry-figure);
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-head);
+}
+/* Importes largos (desde 10.000,00): un punto menos para que se lean enteros. */
+.entry__figure--long {
+  font-size: var(--fs-2xl);
+}
+/* Con el foco en el campo se subraya la cifra entera, signo y € incluidos. */
+.entry__figure:focus-within {
+  border-bottom-color: currentColor;
+}
+.entry__sizer {
+  display: inline-grid;
+  min-width: 0;
+  overflow: hidden;
+}
+.entry__sizer::after {
+  content: attr(data-value);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre;
+}
+.entry__input {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  caret-color: currentColor;
+  font-variant-numeric: inherit;
+  text-align: center;
+}
+.entry__input:focus-visible {
+  outline: none;
+}
+.entry__input::placeholder {
+  color: inherit;
+  opacity: 1;
+}
+.entry__currency {
+  margin-left: var(--space-2);
+  font-size: var(--fs-xl);
+}
+.entry__switch {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.entry__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--kpi-min), 1fr));
+  gap: var(--space-3);
+}
+/* El campo de fecha no empuja a la cartera. */
+.entry__pair > .field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Entrada rápida */
 .quick__row {
   display: flex;
   gap: var(--space-2);
@@ -821,6 +979,29 @@ button.pill-link {
   box-shadow: inset 0 0 0 var(--border-width) var(--border);
   font-size: var(--fs-xs);
   cursor: pointer;
+}
+/* Categorías como fichas: icono arriba y nombre debajo. */
+.category-picker--tiles {
+  grid-template-columns: repeat(auto-fill, minmax(var(--cat-tile-min), 1fr));
+}
+.category-picker--tiles .category-chip {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+  background: none;
+  box-shadow: none;
+}
+.category-picker--tiles .category-chip[aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 var(--border-strong) var(--on-accent);
+}
+.category-picker--tiles .category-chip .blob {
+  width: var(--blob);
+  height: var(--blob);
+}
+.category-picker--tiles .category-chip__label {
+  max-width: 100%;
 }
 .field__link {
   justify-self: start;
@@ -961,6 +1142,10 @@ button.pill-link {
   }
   .dialog__handle {
     display: none;
+  }
+  .entry {
+    --entry-bleed-y: var(--space-6);
+    --entry-bleed-x: var(--space-6);
   }
   .toast {
     bottom: var(--space-6);
