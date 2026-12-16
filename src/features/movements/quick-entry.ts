@@ -4,12 +4,20 @@ import {
   normalizeName,
 } from "../../core/categories";
 import type { CategoryKey, Expense, UserCategory } from "../../core/types";
+import { centsToInputString, eurosToCents } from "../../shared/format";
 
 /** Lo que la entrada rápida ha entendido de un texto. */
 export interface QuickEntry {
   amount: string;
   words: string;
   category: CategoryKey;
+  date: string;
+}
+
+/** Un ingreso escrito en la entrada rápida («+1500 nómina»). */
+export interface QuickIncome {
+  amount: string;
+  title: string;
   date: string;
 }
 
@@ -62,6 +70,32 @@ export function guessCategoryFromHistory(
   return best;
 }
 
+/** Hoy, o ayer si el texto lo dice, como fecha ISO local. */
+function dateFromText(raw: string): string {
+  const date = new Date();
+  if (/\bayer\b/i.test(raw)) date.setDate(date.getDate() - 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+/**
+ * Interpreta un ingreso: un «+» delante del importe («+1500 nómina», «+1.500,50 € paga
+ * extra ayer»). Devuelve null si no empieza por «+» o el importe no es válido. El título
+ * puede quedar vacío: quien guarda debe pedirlo.
+ */
+export function parseQuickIncome(raw: string): QuickIncome | null {
+  const match = /^\s*\+\s*(\d[\d.,]*)\s*€?(?=\s|$)(.*)$/.exec(raw);
+  const amountCents = eurosToCents(match?.[1] ?? "");
+  if (match === null || amountCents === null || amountCents <= 0) return null;
+  return {
+    amount: centsToInputString(amountCents),
+    title: (match[2] ?? "")
+      .replace(/\b(?:hoy|ayer)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+    date: dateFromText(raw),
+  };
+}
+
 /**
  * Interpreta textos como «12 café» o «45 supermercado ayer». La categoría sale, por
  * orden, del nombre escrito, de lo que se apuntó antes con esa nota, de las palabras
@@ -85,13 +119,11 @@ export function parseQuickEntry(
     guessCategoryFromHistory(words, history, categories) ??
     guessCategoryFromText(raw, categories);
   if (category === null) return null;
-  const date = new Date();
-  if (/\bayer\b/i.test(raw)) date.setDate(date.getDate() - 1);
   return {
     amount: amount.replace(".", ","),
     words,
     category,
-    date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`,
+    date: dateFromText(raw),
   };
 }
 
