@@ -87,13 +87,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: "wallets",
-    title: "Tarro · Carteras",
-    data: { nav: "more" },
-    loadComponent: () =>
-      import("../features/wallets/wallets.component").then((m) => m.WalletsComponent),
-  },
-  {
     path: "backups",
     title: "Tarro · Copias de seguridad",
     data: { nav: "more" },

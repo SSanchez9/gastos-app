@@ -112,13 +112,11 @@ export class RecurringService {
     if (existing === undefined) {
       const date = `${month}-${String(template.dayOfMonth).padStart(2, "0")}`;
       const now = Date.now();
-      const firstWallet = state.data.wallets?.[0];
       const expense: Expense = {
         amountCents: template.amountCents,
         category: template.category,
         date,
         note: `Pago fijo: ${template.name}`,
-        ...(firstWallet ? { walletId: firstWallet.id } : {}),
         id: deterministicId,
         recurringId: template.id,
         recurringMonth: month,

@@ -20,11 +20,6 @@ export class MovementsService {
     const { data } = this.store.state();
     if (!isAvailableCategory(data, checked.value.category))
       return { ok: false, error: MISSING_CATEGORY_ERROR };
-    if (
-      input.walletId &&
-      !(data.wallets ?? []).some((wallet) => wallet.id === input.walletId)
-    )
-      return { ok: false, error: "La cartera seleccionada ya no existe." };
 
     const now = Date.now();
     const expense: Expense = {
@@ -54,12 +49,8 @@ export class MovementsService {
       !isAvailableCategory(data, checked.value.category)
     )
       return { ok: false, error: MISSING_CATEGORY_ERROR };
-    if (
-      input.walletId &&
-      !(data.wallets ?? []).some((wallet) => wallet.id === input.walletId)
-    )
-      return { ok: false, error: "La cartera seleccionada ya no existe." };
 
+    // Lo que el formulario no muestra (cartera antigua, gasto fijo…) se conserva.
     const updated: Expense = { ...existing, ...checked.value, updatedAt: Date.now() };
     const saved = await this.repository.updateExpense(writable.value, updated);
     return saved.ok ? { ok: true, value: updated } : saved;

@@ -14,7 +14,7 @@ export interface QuickEntry {
   date: string;
 }
 
-/** Un ingreso escrito en la entrada rápida («+1500 nómina»). */
+/** Un ingreso escrito en la entrada rápida («1500 nómina»). */
 export interface QuickIncome {
   amount: string;
   title: string;
@@ -77,21 +77,32 @@ function dateFromText(raw: string): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+/** Palabras que convierten lo escrito en un ingreso (ya sin acentos). */
+const INCOME_WORDS = /\b(?:ingresos?|nominas?)\b/;
+
 /**
- * Interpreta un ingreso: un «+» delante del importe («+1500 nómina», «+1.500,50 € paga
- * extra ayer»). Devuelve null si no empieza por «+» o el importe no es válido. El título
- * puede quedar vacío: quien guarda debe pedirlo.
+ * Interpreta un ingreso: «1500 nómina», «ingreso 20 regalo ayer» o un «+» delante
+ * («+50 devolución»). Devuelve null si nada dice que sea un ingreso o no hay importe.
+ * «Ingreso» solo sirve de aviso: se quita del título si hay algo más escrito.
  */
 export function parseQuickIncome(raw: string): QuickIncome | null {
-  const match = /^\s*\+\s*(\d[\d.,]*)\s*€?(?=\s|$)(.*)$/.exec(raw);
+  if (!/^\s*\+/.test(raw) && !INCOME_WORDS.test(normalizeName(raw))) return null;
+  const text = raw.replace(/^\s*\+\s*/, "");
+  const match = /(?:^|\s)(\d[\d.,]*)\s*€?(?=\s|$)/.exec(text);
   const amountCents = eurosToCents(match?.[1] ?? "");
   if (match === null || amountCents === null || amountCents <= 0) return null;
+  const words = text
+    .replace(match[0], " ")
+    .replace(/\b(?:hoy|ayer)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const title = words
+    .replace(/(?:^|\s)ingresos?(?:\s+de)?(?=\s|$)/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return {
     amount: centsToInputString(amountCents),
-    title: (match[2] ?? "")
-      .replace(/\b(?:hoy|ayer)\b/gi, " ")
-      .replace(/\s+/g, " ")
-      .trim(),
+    title: title || "Ingreso",
     date: dateFromText(raw),
   };
 }

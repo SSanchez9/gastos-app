@@ -1,6 +1,6 @@
 # Tarro (antes Gastos App / Boti)
 
-Aplicación web responsive e instalable (PWA) para registrar gastos, ingresos, presupuestos, ahorro acumulado, metas de ahorro, gastos fijos y carteras. Usa Firebase Authentication para iniciar sesión con Google y Cloud Firestore para sincronizar los datos de cada usuario. Se publica en GitHub Pages bajo `/gastos-app/`.
+Aplicación web responsive e instalable (PWA) para registrar gastos, ingresos, presupuestos, ahorro acumulado, metas de ahorro y gastos fijos. Usa Firebase Authentication para iniciar sesión con Google y Cloud Firestore para sincronizar los datos de cada usuario. Se publica en GitHub Pages bajo `/gastos-app/`.
 
 Idioma de la interfaz y de los textos de usuario: español (España). Importes con formato `1.717,27 €`.
 
@@ -73,7 +73,7 @@ La base de datos de producción (Firestore, `users/{uid}/...`) contiene datos re
 - Mantén `calc.ts` y `format.ts` como módulos puros, sin acceso al DOM ni a Firebase. El formateo de importes, fechas y porcentajes solo ocurre en `format.ts`.
 - Conserva `StoreService` como única vía para cambiar el estado y el servicio de cada funcionalidad como vía para escribir. La interfaz debe reflejar los cambios recibidos por la suscripción de Firestore.
 - No permitas escrituras antes de que termine la carga inicial, sin sesión o sin conexión; presenta errores de sincronización con una acción clara para recuperarse.
-- Los traspasos entre carteras no cuentan como gasto ni como ingreso. Los gastos asignados a una cartera deben actualizar su saldo derivado.
+- Carteras: la app ya no las muestra, ni las crea ni las asigna. Lo guardado (`wallets`, `transfers` y `walletId`) se sigue leyendo, validando y conservando en Firestore y en las copias; no lo borres.
 - Al combinar copias, conserva los datos actuales ante conflictos según las reglas de `io.ts`; al reemplazar, informa qué datos se eliminarán.
 - No inventes datos, funciones ni cifras en la interfaz real (ni rentabilidades, ni cuentas, ni textos de relleno).
 
@@ -88,8 +88,8 @@ La base de datos de producción (Firestore, `users/{uid}/...`) contiene datos re
 - Análisis: reparto del sueldo por categoría, ahorro de los últimos seis meses y desglose por categoría.
 - Ahorro: total ahorrado hasta el mes elegido, cómo ha crecido, lo que sobra cada mes (con aviso de meses sin sueldo), desglose «De dónde sale», metas y ajustes. Ventanas para el ahorro base y para añadir, editar o borrar ajustes.
 - Movimientos: lista del mes agrupada por día, filtro por categoría y botones de editar y eliminar en cada fila.
-- Añadir movimiento (diálogo): se abre en el formulario, con selector Gasto / Ingreso y la cifra sobre un panel de color (violeta o verde). El ingreso solo pide título, importe y fecha, y se guarda con `IncomeService`. «Escribirlo en una frase» lleva a la entrada rápida con vista previa; un «+» delante («+1500 nómina») la convierte en ingreso. Aquí solo se editan gastos; los ingresos se editan en su pantalla.
-- Más: análisis (solo en móvil), ingresos, gastos fijos, carteras, categorías, metas, presupuestos, copias de seguridad JSON y CSV, cuenta, apariencia (modo claro u oscuro) e instalación de la app.
+- Añadir movimiento (diálogo): se abre en la entrada rápida («12 café ayer»), con vista previa; «ingreso», «nómina» o un «+» delante la convierten en ingreso. «Añadir gasto o ingreso completo» pasa lo escrito al formulario, con selector Gasto / Ingreso. El formulario mide lo mismo en los dos tipos. El ingreso solo pide título, importe y fecha, y se guarda con `IncomeService`. Sin importe, la casilla sale con borde discontinuo, un lápiz y la cifra apagada. Aquí solo se editan gastos; los ingresos se editan en su pantalla. Todo debe caber sin desplazar en un móvil de 390 × 664 px con 12 categorías.
+- Más: análisis (solo en móvil), ingresos, gastos fijos, categorías, metas, presupuestos, copias de seguridad JSON y CSV, cuenta, apariencia (modo claro u oscuro) e instalación de la app.
 - El mes seleccionado determina el resumen, los movimientos, los ingresos, el presupuesto y los análisis mensuales; las metas de ahorro no dependen del mes. Los formularios deben conservar el contexto necesario al añadir varios movimientos.
 
 ## Flujo de trabajo para cambios
@@ -168,7 +168,6 @@ La organización sigue la idea de Angular: `core/` para lo que existe una sola v
   - `savings/`: `savings.ts` (ahorro acumulado y validación de la base y los ajustes, puro), `savings.service.ts` y `savings.component` (pantalla Ahorro y sus ventanas).
   - `income/`, `budget/`, `goals/`, `categories/`: cada una con `<nombre>.service.ts` y `<nombre>.component`.
   - `recurring/`: `recurring.ts` (si un gasto fijo ya está registrado y su fecha de cargo, puro), `recurring.service.ts` (incluye el registro automático) y `recurring.component`.
-  - `wallets/`: `wallets.ts` (saldo derivado, puro), `wallets.service.ts` (carteras y traspasos) y `wallets.component`.
   - `backup/`: `io.ts` (importar, exportar y combinar copias, puro), `backup.service.ts` (reemplazar los datos) y `backup.component`.
   - `more/`: pantalla Más: resumen de cada sección, tema e instalación.
 - `src/styles/`: `base.css` (tokens, tema y fuente), `layout.css` (estructura y navegación), `components.css` (piezas compartidas) y `screens.css` (estilos de cada pantalla). Son estilos globales (en `angular.json`); los componentes no llevan estilos propios.
